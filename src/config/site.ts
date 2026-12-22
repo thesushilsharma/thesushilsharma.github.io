@@ -80,6 +80,71 @@ export const navLinks = [
 
 export const projects = [
   {
+    id: "cueball",
+    title: "Cueball — Precision Billiards Physics",
+    description:
+      "A deterministic 120 Hz billiards physics engine featuring an interactive simulation lab and a playable 2-player 8-ball table rendered with PixiJS v8, decoupled simulation state, and synthesized Web Audio sound effects.",
+    emoji: "🎱",
+    tags: ["Next.js", "React", "TypeScript", "PixiJS", "Tailwind CSS", "Base UI"],
+    liveUrl: "https://cueball-pool.vercel.app/",
+    repoUrl: "https://github.com/thesushilsharma/cueball",
+    status: "Live",
+  },
+  {
+    id: "cosmic-arcade",
+    title: "Cosmic Arcade — Starwyrm, Space Marine & Petalstorm",
+    description:
+      "A trio of glossy 60 FPS PixiJS WebGL arcade games—Starwyrm arena survival, Space Marine 8-wave void shooter, and Petalstorm slow-time bullet-hell—featuring procedural Web Audio SFX, gamepad/touch support, and Apple-inspired Base UI overlays.",
+    emoji: "🚀",
+    tags: ["Next.js", "React", "TypeScript", "PixiJS", "Tailwind CSS", "Base UI"],
+    liveUrl: "https://space-marine.vercel.app/",
+    repoUrl: "https://github.com/thesushilsharma/Space_Marine",
+    status: "Live",
+  },
+  {
+    id: "pdfcanvas",
+    title: "PDFCanvas - Visual React PDF Editor",
+    description:
+      "A visual PDF editor for React and Next.js. Design layouts with drag-and-drop flow or freeform canvases, bind dynamic data with JSON schemas, preview in real time with @react-pdf/renderer, and export PDFs or UBL XML.",
+    emoji: "📄",
+    tags: [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "shadcn/ui",
+      "@react-pdf/renderer",
+      "dnd-kit",
+      "Tiptap",
+    ],
+    liveUrl: "#",
+    repoUrl: "https://github.com/thesushilsharma/PDFCanvas",
+    status: "Development",
+  },
+  {
+    id: "votechain",
+    title: "VoteChain - Decentralized Voting",
+    description:
+      "VoteChain is a decentralized governance dApp on Base for transparent community voting, scheduled proposals, vote delegation, allowlists, cryptographic snapshot receipts, and discussion threads with Coinbase Embedded Wallet integration.",
+    emoji: "🗳️",
+    tags: [
+      "Blockchain",
+      "Base",
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "shadcn/ui",
+      "Coinbase CDP",
+      "viem",
+      "wagmi",
+      "Drizzle ORM",
+    ],
+    liveUrl: "#",
+    repoUrl: "https://github.com/thesushilsharma/votechain",
+    status: "Development",
+  },
+  {
     id: "dexweaver",
     title: "DexWeaver - The Pool Whisperer",
     description:
@@ -139,7 +204,7 @@ export const projects = [
       "NeonDB",
       "Kinde",
     ],
-    liveUrl: "#",
+    liveUrl: "https://loop-uni.vercel.app/",
     repoUrl: "https://github.com/thesushilsharma/Loop",
     status: "Development",
   },
