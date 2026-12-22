@@ -145,49 +145,16 @@ export const projects = [
     status: "Development",
   },
   {
-    id: "dexweaver",
-    title: "DexWeaver - The Pool Whisperer",
+    id: "tron-vle",
+    title: "Tron — Virtual Learning Environment",
     description:
-      "Dex Weaver leverages oracles of pools to intelligently detect the DEX a pool belongs to and retrieve the token addresses within a specific liquidity pool.",
-    emoji: "💰",
-    tags: ["Blockchain", "React", "Next.js", "Typescript", "Web3", "Ethers.js"],
+      "Bachelor of Computer Science Capstone Project (2022, Team of 4) modernized into a hands-on cybersecurity lab platform featuring 4 interactive Godot WASM chapters, 8 Story Mode quests, an authenticated browser terminal (xterm.js + node-pty), and Neon Postgres + Neon Auth.",
+    emoji: "🛡️",
+    tags: ["Express 5", "TypeScript", "Neon Postgres", "Neon Auth", "xterm.js", "Godot WASM"],
     liveUrl: "#",
-    repoUrl: "https://github.com/thesushilsharma/DexWeaver",
-    status: "Development",
-  },
-  {
-    id: "interlock",
-    title: "Interlock - Galactic Gateway",
-    description:
-      "Interlock is a decentralised gateway that aims to connect users with the Ethereum blockchain seamlessly.",
-    emoji: "🌐",
-    tags: ["Next.js", "Node.js", "Supabase", "Wagmi", "TypeScript", "Viem"],
-    liveUrl: "#",
-    repoUrl: "https://github.com/thesushilsharma/Interlock",
-    status: "Development",
-  },
-  {
-    id: "unfriended",
-    title: "Unfriended",
-    description:
-      "This Golang script is designed to analyze your social media followers and following to identify users you are following but who are not following you back.",
-    emoji: "📊",
-    tags: ["Open Source", "Golang", "Instagram"],
-    liveUrl: "#",
-    repoUrl: "https://github.com/thesushilsharma/Unfriended",
-    status: "Live",
-  },
-  {
-    id: "voting-system",
-    title: "Voting System",
-    description: "A voting system built with Laravel, PHP and SQLite.",
-    emoji: "🤖",
-    tags: ["PHP", "SQLite", "Laravel", "React", "Node.js"],
-    liveUrl: "#",
-    repoUrl: "https://github.com/thesushilsharma/Voting_System",
-    status: "Development",
-  },
-  {
+    repoUrl: "https://github.com/thesushilsharma/Virtual-Learning-Environment",
+    status: "Completed",
+  }, {
     id: "loop",
     title: "Loop - Find Your Future",
     description:
@@ -228,6 +195,49 @@ export const projects = [
     repoUrl: "https://github.com/thesushilsharma/Mayalu",
     status: "Beta",
   },
+  {
+    id: "unfriended",
+    title: "Unfriended",
+    description:
+      "This Golang script is designed to analyze your social media followers and following to identify users you are following but who are not following you back.",
+    emoji: "📊",
+    tags: ["Open Source", "Golang", "Instagram"],
+    liveUrl: "#",
+    repoUrl: "https://github.com/thesushilsharma/Unfriended",
+    status: "Live",
+  },
+  {
+    id: "dexweaver",
+    title: "DexWeaver - The Pool Whisperer",
+    description:
+      "Dex Weaver leverages oracles of pools to intelligently detect the DEX a pool belongs to and retrieve the token addresses within a specific liquidity pool.",
+    emoji: "💰",
+    tags: ["Blockchain", "React", "Next.js", "Typescript", "Web3", "Ethers.js"],
+    liveUrl: "#",
+    repoUrl: "https://github.com/thesushilsharma/DexWeaver",
+    status: "Development",
+  },
+  {
+    id: "interlock",
+    title: "Interlock - Galactic Gateway",
+    description:
+      "Interlock is a decentralised gateway that aims to connect users with the Ethereum blockchain seamlessly.",
+    emoji: "🌐",
+    tags: ["Next.js", "Node.js", "Supabase", "Wagmi", "TypeScript", "Viem"],
+    liveUrl: "#",
+    repoUrl: "https://github.com/thesushilsharma/Interlock",
+    status: "Development",
+  },
+  {
+    id: "voting-system",
+    title: "Voting System",
+    description: "A voting system built with Laravel, PHP and SQLite.",
+    emoji: "🤖",
+    tags: ["PHP", "SQLite", "Laravel", "React", "Node.js"],
+    liveUrl: "#",
+    repoUrl: "https://github.com/thesushilsharma/Voting_System",
+    status: "Development",
+  }
 ];
 
 export const workData = [
