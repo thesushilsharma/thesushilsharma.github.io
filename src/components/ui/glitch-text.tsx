@@ -3,20 +3,26 @@
 import { cn } from "@/lib/utils";
 
 interface GlitchTextProps {
-    text: string;
-    className?: string;
+  text: string;
+  className?: string;
 }
 
 export function GlitchText({ text, className }: GlitchTextProps) {
-    return (
-        <div className={cn("relative inline-block overflow-hidden", className)}>
-            <span className="absolute top-0 left-0 -z-10 text-primary/20 animate-pulse translate-x-[-2px] translate-y-[2px]" aria-hidden="true">
-                {text}
-            </span>
-            <span className="absolute top-0 left-0 -z-10 text-primary/10 animate-pulse translate-x-[2px] translate-y-[-2px] delay-75" aria-hidden="true">
-                {text}
-            </span>
-            <span className="relative z-10">{text}</span>
-        </div>
-    );
+  return (
+    <span className={cn("relative inline-block", className)}>
+      <span
+        className="pointer-events-none absolute top-0 left-0 -z-10 select-none text-primary/15 translate-x-[-1.5px] translate-y-[1.5px] motion-safe:animate-pulse"
+        aria-hidden="true"
+      >
+        {text}
+      </span>
+      <span
+        className="pointer-events-none absolute top-0 left-0 -z-10 select-none text-primary/10 translate-x-[1.5px] translate-y-[-1.5px] motion-safe:animate-pulse motion-safe:[animation-delay:75ms]"
+        aria-hidden="true"
+      >
+        {text}
+      </span>
+      <span className="relative z-10">{text}</span>
+    </span>
+  );
 }

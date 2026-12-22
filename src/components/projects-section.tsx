@@ -1,102 +1,159 @@
-import * as motion from "motion/react-client";
+import { SiGithub } from "@icons-pack/react-simple-icons";
+import { ExternalLink } from "lucide-react";
 import type { Variants } from "motion/react";
-import { ExternalLink, Github } from "lucide-react";
+import * as motion from "motion/react-client";
+import { projects } from "@/config/site";
+import { cn } from "@/lib/utils";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "./ui/card";
-import { projects } from "@/config/site";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "./ui/card";
 
 interface ProjectCardProps {
-  project: typeof projects[0];
+  project: (typeof projects)[0];
   index: number;
 }
+
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+
+const STATUS_STYLES: Record<string, string> = {
+  Live: "bg-emerald-500/12 text-emerald-700 border-emerald-600/25 dark:text-emerald-300 dark:border-emerald-500/30",
+  Beta: "bg-amber-500/12 text-amber-700 border-amber-600/25 dark:text-amber-300 dark:border-amber-500/30",
+  Development:
+    "bg-blue-500/12 text-blue-700 border-blue-600/25 dark:text-blue-300 dark:border-blue-500/30",
+};
 
 function ProjectCard({ project, index }: ProjectCardProps) {
   const hueA = (index * 45) % 360;
   const hueB = (hueA + 60) % 360;
   const background = `linear-gradient(135deg, ${hue(hueA)}, ${hue(hueB)})`;
+  const hasLiveDemo = project.liveUrl !== "#";
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "Live": return "bg-green-500/20 text-green-400 border-green-500/30";
-      case "Beta": return "bg-yellow-500/20 text-yellow-400 border-yellow-500/30";
-      case "Development": return "bg-blue-500/20 text-blue-400 border-blue-500/30";
-      default: return "bg-gray-500/20 text-gray-400 border-gray-500/30";
-    }
-  };
+  const statusClass =
+    STATUS_STYLES[project.status] ??
+    "bg-secondary text-secondary-foreground border-border";
 
   return (
     <motion.div
       className="relative h-full"
       initial="offscreen"
       whileInView="onscreen"
-      viewport={{ amount: 0.2, once: true }}
-      transition={{ delay: index * 0.1 }}
+      viewport={{ amount: 0.15, once: true }}
+      transition={{ delay: Math.min(index * 0.05, 0.25) }}
     >
-      {/* Background gradient */}
+      {/* Subtle ambient glow */}
       <div
-        className="absolute inset-0 rounded-2xl opacity-20 blur-xl"
+        className="pointer-events-none absolute inset-0 rounded-2xl opacity-12 blur-2xl"
         style={{ background }}
+        aria-hidden="true"
       />
 
       <motion.div variants={cardVariants} className="relative z-10 h-full">
-        <Card className="group relative overflow-hidden bg-card/95 backdrop-blur-sm border border-border/20 rounded-2xl transition-all duration-500 hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/10 hover:scale-[1.02] w-full h-full flex flex-col">
+        <Card className="group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border-border/60 bg-card/90 backdrop-blur-sm transition-[transform,border-color,box-shadow] duration-200 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:border-primary/35 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-xl [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-primary/5">
           {/* Status Badge */}
           <div className="absolute top-4 right-4 z-10">
-            <Badge className={`${getStatusColor(project.status)} border text-xs font-medium`}>
+            <Badge
+              variant="outline"
+              className={cn("text-xs font-medium", statusClass)}
+            >
               {project.status}
             </Badge>
           </div>
 
-          {/* Emoji Header */}
-          <CardHeader className="relative p-6 pb-4 flex-shrink-0">
-            <div className="flex items-center justify-center w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/20">
-              <span className="text-3xl">{project.emoji}</span>
+          <CardHeader className="relative shrink-0 p-6 pb-4">
+            <div className="mx-auto mb-3 flex size-16 items-center justify-center rounded-full border border-primary/15 bg-gradient-to-br from-primary/12 to-primary/5">
+              <span className="text-3xl" aria-hidden="true">
+                {project.emoji}
+              </span>
             </div>
-            <CardTitle className="text-lg font-bold text-center group-hover:text-primary transition-colors line-clamp-2">
+            <CardTitle className="line-clamp-2 text-center text-lg font-semibold tracking-tight transition-colors duration-150 ease-[var(--ease-out)] group-hover:text-primary">
               {project.title}
             </CardTitle>
           </CardHeader>
 
-          <div className="px-6 pb-6 flex flex-col flex-grow">
-            <CardDescription className="text-center text-muted-foreground leading-relaxed mb-4 text-sm line-clamp-3 flex-grow">
+          <CardContent className="flex grow flex-col gap-4 px-6 pb-0">
+            <CardDescription className="line-clamp-3 grow text-center text-sm leading-relaxed text-muted-foreground">
               {project.description}
             </CardDescription>
 
-            <CardContent className="p-0 mb-4">
-              <div className="flex flex-wrap gap-1 justify-center">
-                {project.tags.slice(0, 4).map(tag => (
-                  <Badge
-                    key={tag}
-                    variant="outline"
-                    className="text-xs font-medium bg-background/50 hover:bg-primary/10 transition-colors"
-                  >
-                    {tag}
-                  </Badge>
-                ))}
-                {project.tags.length > 4 && (
-                  <Badge variant="outline" className="text-xs font-medium bg-background/50">
-                    +{project.tags.length - 4}
-                  </Badge>
-                )}
-              </div>
-            </CardContent>
+            <div className="flex flex-wrap justify-center gap-1.5">
+              {project.tags.slice(0, 4).map((tag) => (
+                <Badge
+                  key={tag}
+                  variant="secondary"
+                  className="text-xs font-medium"
+                >
+                  {tag}
+                </Badge>
+              ))}
+              {project.tags.length > 4 && (
+                <Badge
+                  variant="outline"
+                  className="text-xs font-medium tabular-nums"
+                >
+                  +{project.tags.length - 4}
+                </Badge>
+              )}
+            </div>
+          </CardContent>
 
-            <CardFooter className="p-0 flex gap-2 mt-auto">
-              <Button variant="outline" size="sm" className="flex-1 group/btn text-xs" asChild>
-                <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
-                  <Github className="mr-1 h-3 w-3 group-hover/btn:rotate-12 transition-transform" />
-                  Code
-                </a>
+          <CardFooter className="mt-auto flex gap-2 px-6 pt-5">
+            <Button
+              variant="outline"
+              size="sm"
+              className="group/btn flex-1 text-xs"
+              nativeButton={false}
+              render={
+                // biome-ignore lint/a11y/useAnchorContent: Base UI injects Button children into the rendered anchor.
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                />
+              }
+            >
+              <SiGithub data-icon="inline-start" aria-hidden="true" />
+              Code
+            </Button>
+            {hasLiveDemo ? (
+              <Button
+                size="sm"
+                className="group/btn flex-1 text-xs"
+                nativeButton={false}
+                render={
+                  // biome-ignore lint/a11y/useAnchorContent: Base UI injects Button children into the rendered anchor.
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
+                }
+              >
+                <ExternalLink
+                  data-icon="inline-start"
+                  className="transition-transform duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover/btn:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover/btn:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+                Demo
               </Button>
-              <Button size="sm" className="flex-1 group/btn text-xs" asChild>
-                <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink className="mr-1 h-3 w-3 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-transform" />
-                  Demo
-                </a>
+            ) : (
+              <Button
+                size="sm"
+                variant="secondary"
+                className="flex-1 text-xs"
+                disabled
+                title="Live demo not deployed yet"
+              >
+                No Demo
               </Button>
-            </CardFooter>
-          </div>
+            )}
+          </CardFooter>
         </Card>
       </motion.div>
     </motion.div>
@@ -105,31 +162,37 @@ function ProjectCard({ project, index }: ProjectCardProps) {
 
 export function ProjectsSection() {
   return (
-    <section id="projects" className="py-20 relative overflow-hidden">
-      {/* Background decoration */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-primary/5 to-transparent" />
+    <section id="projects" className="relative overflow-hidden py-20">
+      <div
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-primary/[0.03] to-transparent"
+        aria-hidden="true"
+      />
 
-      <div className="container mx-auto px-4 relative z-10">
+      <div className="container relative z-10 mx-auto px-4 md:px-6">
         <motion.div
-          className="flex flex-col items-center text-center space-y-4 mb-16"
-          initial={{ opacity: 0, y: 20 }}
+          className="mb-14 flex flex-col items-center gap-4 text-center"
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.45, ease: EASE_OUT }}
         >
-          <Badge variant="outline" className="mb-4 bg-primary/10 text-primary border-primary/20">
+          <Badge
+            variant="outline"
+            className="rounded-full border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary"
+          >
             Featured Work
           </Badge>
-          <h2 className="font-headline text-4xl font-bold tracking-tighter text-primary sm:text-5xl lg:text-6xl">
+          <h2 className="font-headline text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
             My Projects
           </h2>
-          <p className="max-w-[800px] text-muted-foreground text-lg md:text-xl leading-relaxed">
-            A curated selection of projects showcasing my expertise in full-stack development,
-            blockchain technology, AI integration, and modern web solutions.
+          <p className="max-w-[65ch] text-base leading-relaxed text-muted-foreground md:text-lg">
+            A curated selection of projects showcasing my expertise in
+            full-stack development, blockchain technology, AI integration, and
+            modern web solutions.
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
           {projects.map((project, index) => (
             <ProjectCard key={project.id} project={project} index={index} />
           ))}
@@ -141,21 +204,19 @@ export function ProjectsSection() {
 
 const cardVariants: Variants = {
   offscreen: {
-    y: 60,
+    y: 24,
     opacity: 0,
-    scale: 0.9,
+    scale: 0.96,
   },
   onscreen: {
     y: 0,
     opacity: 1,
     scale: 1,
     transition: {
-      type: "spring",
-      bounce: 0.2,
-      duration: 0.8,
+      duration: 0.45,
+      ease: EASE_OUT,
     },
   },
 };
 
-const hue = (h: number) => `hsl(${h}, 100%, 50%)`;
-
+const hue = (h: number) => `hsl(${h}, 85%, 55%)`;

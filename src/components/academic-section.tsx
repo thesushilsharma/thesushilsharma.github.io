@@ -1,50 +1,54 @@
 "use client";
 
-import { motion } from "motion/react";
-import { AnimatedSection } from "./animations/animated-section";
 import { GraduationCap } from "lucide-react";
+import { motion } from "motion/react";
 import {
   Timeline,
-  TimelineItem,
   TimelineConnector,
-  TimelineIcon,
   TimelineContent,
-  TimelineHeader,
-  TimelineTitle,
   TimelineDescription,
+  TimelineHeader,
+  TimelineIcon,
+  TimelineItem,
   TimelineTime,
+  TimelineTitle,
 } from "@/components/ui/timeline";
 import { academicData } from "@/config/site";
+import { AnimatedSection } from "./animations/animated-section";
+
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+const MotionTimelineItem = motion.create(TimelineItem);
 
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.3,
+      staggerChildren: 0.08,
     },
   },
 };
 
 const itemVariants = {
-  hidden: { y: 20, opacity: 0 },
+  hidden: { y: 16, opacity: 0 },
   visible: {
     y: 0,
     opacity: 1,
     transition: {
-      duration: 0.5,
+      duration: 0.4,
+      ease: EASE_OUT,
     },
   },
 };
 
 export function AcademicExperienceSection() {
-  const MotionTimelineItem = motion.create(TimelineItem);
-
   return (
     <AnimatedSection id="academic-experience">
-      <div className="flex flex-col items-center text-center space-y-4 mb-12">
-        <h2 className="font-headline text-3xl font-bold tracking-tighter text-primary sm:text-4xl">Academic Experience</h2>
-        <p className="max-w-[700px] text-muted-foreground md:text-xl">
+      <div className="mb-12 flex flex-col items-center gap-3 text-center">
+        <h2 className="font-headline text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          Academic Experience
+        </h2>
+        <p className="max-w-[60ch] text-base leading-relaxed text-muted-foreground md:text-lg">
           My educational background and academic achievements.
         </p>
       </div>
@@ -53,11 +57,14 @@ export function AcademicExperienceSection() {
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.2 }}
-        className="max-w-3xl mx-auto"
+        className="mx-auto max-w-3xl"
       >
         <Timeline>
           {academicData.map((item, index) => (
-            <MotionTimelineItem key={`${item.degree}-${item.institution}`} variants={itemVariants}>
+            <MotionTimelineItem
+              key={`${item.degree}-${item.institution}`}
+              variants={itemVariants}
+            >
               {index !== academicData.length - 1 && <TimelineConnector />}
               <TimelineIcon icon={GraduationCap} />
               <TimelineContent>
@@ -65,10 +72,10 @@ export function AcademicExperienceSection() {
                   <TimelineTitle>{item.degree}</TimelineTitle>
                   <TimelineTime>{item.duration}</TimelineTime>
                 </TimelineHeader>
-                <TimelineDescription className="text-base text-foreground font-medium">
+                <TimelineDescription className="text-base font-medium text-foreground">
                   {item.institution}
                 </TimelineDescription>
-                <TimelineDescription className="mt-2">
+                <TimelineDescription className="mt-1.5 leading-relaxed">
                   {item.description}
                 </TimelineDescription>
               </TimelineContent>

@@ -1,36 +1,46 @@
 "use client";
 
-import { useRef } from "react";
+import { Briefcase, Code, Database, Globe, Server } from "lucide-react";
 import {
+  type MotionValue,
   motion,
+  useReducedMotion,
   useScroll,
-  useTransform,
   useSpring,
-  MotionValue
+  useTransform,
 } from "motion/react";
-import { Briefcase, Code, Server, Database, Globe, Zap, ChevronRight } from "lucide-react";
+import { useRef } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { workData } from "@/config/site";
+import { cn } from "@/lib/utils";
 
 function useParallax(value: MotionValue<number>, distance: number) {
   return useTransform(value, [0, 1], [-distance, distance]);
 }
 
-function JobItem({ job, index }: { job: typeof workData[0]; index: number }) {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref });
-  // Parallax effect: Move the card slightly against the scroll direction
-  const y = useParallax(scrollYProgress, 50);
+function JobItem({ job, index }: { job: (typeof workData)[0]; index: number }) {
+  const ref = useRef<HTMLElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
 
-  // Opacity/Scale entry animation
-  const opacity = useTransform(scrollYProgress, [0, 0.2, 0.9, 1], [0, 1, 1, 0]);
-  const scale = useTransform(scrollYProgress, [0, 0.2, 0.9, 1], [0.8, 1, 1, 0.8]);
+  const y = useParallax(scrollYProgress, shouldReduceMotion ? 0 : 28);
+  const opacity = useTransform(
+    scrollYProgress,
+    [0, 0.22, 0.82, 1],
+    shouldReduceMotion ? [1, 1, 1, 1] : [0.2, 1, 1, 0.2],
+  );
+  const scale = useTransform(
+    scrollYProgress,
+    [0, 0.22, 0.82, 1],
+    shouldReduceMotion ? [1, 1, 1, 1] : [0.96, 1, 1, 0.96],
+  );
 
   const isEven = index % 2 === 0;
 
-  // Icon selection logic
   let Icon = Briefcase;
   if (job.title.toLowerCase().includes("engineer")) Icon = Code;
   if (job.title.toLowerCase().includes("support")) Icon = Server;
@@ -38,119 +48,145 @@ function JobItem({ job, index }: { job: typeof workData[0]; index: number }) {
   if (job.description.toLowerCase().includes("web")) Icon = Globe;
 
   return (
-    <section
+    <article
       ref={ref}
-      className={`relative flex flex-col md:flex-row items-center ${isEven ? "md:flex-row-reverse" : ""} gap-8 py-16`}
+      className={cn(
+        "relative flex flex-col items-center gap-8 py-12 md:flex-row",
+        isEven && "md:flex-row-reverse",
+      )}
     >
-      {/* Timeline Node (Static relative to the row) */}
-      <div className="absolute left-8 md:left-1/2 transform -translate-x-1/2 flex items-center justify-center z-20">
+      {/* Timeline Node */}
+      <div className="absolute left-8 z-20 flex -translate-x-1/2 items-center justify-center md:left-1/2">
         <motion.div
           style={{ scale, opacity }}
-          className="w-4 h-4 rounded-full bg-background border-2 border-primary shadow-[0_0_10px_rgba(var(--primary),0.5)]"
+          className="relative size-4 rounded-full border-2 border-primary bg-background shadow-sm ring-4 ring-primary/10"
         >
           {index === 0 && (
-            <div className="absolute -inset-2 rounded-full border border-primary/30 animate-ping"></div>
+            <span
+              className="absolute -inset-2 rounded-full border border-primary/35 motion-safe:animate-ping"
+              aria-hidden="true"
+            />
           )}
         </motion.div>
       </div>
 
-      {/* Date/Meta Column */}
-      <div className="hidden md:flex w-1/2 justify-end px-8 items-center">
+      {/* Date / Meta Column */}
+      <div
+        className={cn(
+          "hidden w-1/2 items-center px-8 md:flex",
+          isEven ? "justify-start" : "justify-end",
+        )}
+      >
         <motion.div
           style={{ opacity }}
-          className={`text-sm font-mono text-muted-foreground flex items-center gap-2 ${isEven ? "flex-row-reverse text-right" : ""}`}
+          className={cn(
+            "flex items-center gap-2 font-mono text-xs tabular-nums text-muted-foreground",
+            isEven && "flex-row-reverse text-right",
+          )}
         >
-          <span className="px-2 py-1 rounded bg-secondary/50 border border-border">
+          <span className="rounded-md border border-border bg-secondary/60 px-2.5 py-1">
             {job.duration}
           </span>
-          <div className="h-px w-8 bg-border"></div>
+          <span className="h-px w-8 bg-border" aria-hidden="true" />
         </motion.div>
       </div>
 
-      {/* Content Card with Parallax */}
-      <div className="w-full md:w-1/2 pl-16 md:pl-0 md:px-8">
+      {/* Content Card */}
+      <div className="w-full pl-16 md:w-1/2 md:px-8">
         <motion.div style={{ y, opacity }}>
-          <Card className="relative overflow-hidden border-primary/10 bg-card/50 backdrop-blur-sm hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 transition-colors">
-            <CardHeader className="pb-2">
-              <div className="flex flex-col space-y-1">
-                <div className="flex items-center justify-between">
-                  <Badge variant="outline" className="mb-2 w-fit border-primary/20 text-primary">
-                    {job.company}
-                  </Badge>
-                  <span className="md:hidden text-xs font-mono text-muted-foreground">
-                    {job.duration}
-                  </span>
-                </div>
-                <CardTitle className="text-lg font-bold flex items-center gap-2">
-                  <Icon size={18} className="text-primary" />
-                  {job.title}
-                </CardTitle>
+          <Card className="relative overflow-hidden border-border/60 bg-card/85 backdrop-blur-sm transition-[border-color,box-shadow] duration-200 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:border-primary/30 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-lg [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-primary/5">
+            <CardHeader className="gap-2 pb-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Badge
+                  variant="outline"
+                  className="w-fit border-primary/20 text-primary"
+                >
+                  {job.company}
+                </Badge>
+                <span className="font-mono text-xs tabular-nums text-muted-foreground md:hidden">
+                  {job.duration}
+                </span>
               </div>
+              <CardTitle className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+                <Icon
+                  className="size-4 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+                {job.title}
+              </CardTitle>
             </CardHeader>
 
-            <CardContent className="text-sm text-muted-foreground space-y-4">
-              <p className="leading-relaxed">
-                {job.description}
-              </p>
-
-              <div className="flex flex-wrap gap-2 pt-2">
-                {["React", "TypeScript", "Node.js"].map((tech, i) => (
-                  <div key={i} className="flex items-center text-xs text-primary/70 bg-primary/5 px-2 py-0.5 rounded-full">
-                    <Zap size={10} className="mr-1" />
-                    {tech}
-                  </div>
-                ))}
-              </div>
+            <CardContent className="text-sm leading-relaxed text-muted-foreground">
+              <p>{job.description}</p>
             </CardContent>
           </Card>
         </motion.div>
       </div>
-    </section>
+    </article>
   );
 }
 
 export function WorkExperienceSection() {
-  const containerRef = useRef(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ["start start", "end end"]
+    offset: ["start center", "end center"],
   });
 
   const scaleY = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001
+    stiffness: 180,
+    damping: 32,
+    restDelta: 0.001,
   });
 
   return (
-    <div id="work-experience" className="w-full py-20 relative overflow-hidden bg-background/50" ref={containerRef}>
-      <div className="container mx-auto px-4 relative z-10">
-        <div className="text-center mb-16 space-y-4">
-          <h2 className="font-headline text-3xl font-bold tracking-tighter text-primary sm:text-4xl">
+    <section
+      id="work-experience"
+      className="relative w-full overflow-hidden bg-background/50 py-20"
+      ref={containerRef}
+    >
+      <div className="container relative z-10 mx-auto px-4 md:px-6">
+        <div className="mb-14 flex flex-col items-center gap-3 text-center">
+          <Badge
+            variant="outline"
+            className="rounded-full border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary"
+          >
+            Career Path
+          </Badge>
+          <h2 className="font-headline text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
             Professional Journey
           </h2>
-          <p className="max-w-[700px] mx-auto text-muted-foreground md:text-xl">
-            A parallax timeline of my technical evolution.
+          <p className="max-w-[65ch] text-base leading-relaxed text-muted-foreground md:text-lg">
+            A timeline of my roles building web applications, APIs, and
+            blockchain solutions.
           </p>
         </div>
 
-        <div className="relative max-w-4xl mx-auto">
-          {/* Static Background Line */}
-          <div className="absolute left-8 md:left-1/2 top-0 bottom-0 w-0.5 bg-primary/10 transform -translate-x-1/2"></div>
-
-          {/* Animated Progress Line */}
-          <motion.div
-            className="absolute left-8 md:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-primary via-purple-500 to-blue-500 transform -translate-x-1/2 origin-top"
-            style={{ scaleY }}
+        <div className="relative mx-auto max-w-4xl">
+          {/* Static Background Track */}
+          <div
+            className="absolute top-0 bottom-0 left-8 w-0.5 -translate-x-1/2 bg-border md:left-1/2"
+            aria-hidden="true"
           />
 
-          <div className="space-y-0"> {/* Removed space-y-12 to let parallax handle spacing visually */}
+          {/* Scroll Progress Fill */}
+          <motion.div
+            className="absolute top-0 bottom-0 left-8 w-0.5 -translate-x-1/2 origin-top bg-gradient-to-b from-primary via-chart-1 to-chart-3 md:left-1/2"
+            style={{ scaleY }}
+            aria-hidden="true"
+          />
+
+          <div className="flex flex-col">
             {workData.map((job, index) => (
-              <JobItem key={index} job={job} index={index} />
+              <JobItem
+                key={`${job.company}-${job.duration}`}
+                job={job}
+                index={index}
+              />
             ))}
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

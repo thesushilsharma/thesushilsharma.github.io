@@ -1,192 +1,241 @@
 "use client";
-import { useState } from "react";
-import { motion, useScroll, useMotionValueEvent, AnimatePresence } from "motion/react";
-import type { Variants } from "motion/react";
+
+import { AnimatePresence, motion, type Variants } from "motion/react";
+import { useEffect, useState } from "react";
 import { navLinks, socialLinks } from "@/config/site";
-import { TextReveal } from "./animations/typography";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { cn } from "@/lib/utils";
+import { TextReveal } from "./animations/typography";
 
 interface HeaderProps {
   social?: typeof socialLinks;
 }
 
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+
 const Header = ({ social = socialLinks }: HeaderProps) => {
   const [isActive, setIsActive] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const isMobile = useIsMobile();
-  const { scrollY } = useScroll();
+  const [scrollY, setScrollY] = useState(0);
 
-  // Track scroll position
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setIsScrolled(latest > 50);
-  });
+  useEffect(() => {
+    const handleScroll = () => {
+      const y = window.scrollY;
+      setScrollY(y);
+      setIsScrolled(y > 32);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // Close menu with Escape key and lock background scroll on mobile
+  useEffect(() => {
+    if (!isActive) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsActive(false);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    const prevOverflow = document.body.style.overflow;
+    if (isMobile) {
+      document.body.style.overflow = "hidden";
+    }
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isActive, isMobile]);
 
   const menuVariants: Variants = {
     open: {
       scale: 1,
       opacity: 1,
-      clipPath: `inset(0% 0% 0% 0% round ${isMobile ? 0 : "24px"})`,
+      clipPath: `inset(0% 0% 0% 0% round ${isMobile ? "0px" : "24px"})`,
       pointerEvents: "auto",
       transition: {
         scale: {
-          duration: 0.8,
           type: "spring",
-          stiffness: 100,
-          damping: 20,
+          bounce: 0,
+          duration: 0.42,
         },
         clipPath: {
-          duration: 0.8,
-          ease: [0.34, 1.56, 0.64, 1],
+          duration: 0.42,
+          ease: EASE_OUT,
         },
         opacity: {
-          duration: 0.3,
-          ease: "easeOut",
+          duration: 0.2,
+          ease: EASE_OUT,
         },
       },
     },
     closed: {
-      scale: 0,
+      scale: 0.96,
       opacity: 0,
-      clipPath: `circle(0% at 100% 0%)`,
+      clipPath: `inset(0% 0% 100% 100% round ${isMobile ? "0px" : "24px"})`,
       pointerEvents: "none",
       transition: {
         scale: {
-          duration: 0.6,
-          type: "spring",
-          stiffness: 200,
-          damping: 25,
+          duration: 0.24,
+          ease: EASE_OUT,
         },
         clipPath: {
-          duration: 0.6,
-          ease: [0.76, 0, 0.24, 1],
+          duration: 0.28,
+          ease: EASE_OUT,
         },
         opacity: {
-          duration: 0.2,
-          ease: "easeIn",
+          duration: 0.18,
+          ease: EASE_OUT,
         },
       },
     },
   };
 
-  const headerVariants: Variants = {
-    initial: {
-      y: -100,
-      opacity: 0,
-    },
-    animate: {
+  const linkVariants: Variants = {
+    initial: { y: 16, opacity: 0 },
+    enter: (i: number) => ({
       y: 0,
       opacity: 1,
       transition: {
-        duration: 0.6,
-        ease: [0.215, 0.61, 0.355, 1],
+        duration: 0.34,
+        delay: 0.08 + i * 0.035,
+        ease: EASE_OUT,
+      },
+    }),
+    exit: {
+      opacity: 0,
+      y: -6,
+      transition: {
+        duration: 0.16,
+        ease: EASE_OUT,
       },
     },
   };
 
-  const headerBgVariants: Variants = {
-    initial: {
-      backdropFilter: "blur(0px)",
-      backgroundColor: "rgba(0, 0, 0, 0)",
-    },
-    scrolled: {
-      backdropFilter: "blur(20px)",
-      backgroundColor: isScrolled ? "rgba(255, 255, 255, 0.8)" : "rgba(0, 0, 0, 0)",
+  const socialVariants: Variants = {
+    initial: { opacity: 0, y: 10 },
+    enter: (i: number) => ({
+      opacity: 1,
+      y: 0,
       transition: {
-        duration: 0.3,
-        ease: "easeInOut",
+        duration: 0.28,
+        delay: 0.22 + i * 0.04,
+        ease: EASE_OUT,
+      },
+    }),
+    exit: {
+      opacity: 0,
+      y: 6,
+      transition: {
+        duration: 0.14,
+        ease: EASE_OUT,
       },
     },
   };
 
   return (
     <motion.header
-      className="fixed top-0 left-0 right-0 z-50"
-      variants={headerVariants}
-      initial="initial"
-      animate="animate"
+      className="fixed top-0 right-0 left-0 z-50"
+      initial={{ y: -24, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.42, ease: EASE_OUT }}
+      data-scrolled={isScrolled || undefined}
+      data-scroll-y={scrollY > 0 ? "active" : "top"}
     >
-      <motion.div
-        className="absolute inset-0"
-        variants={headerBgVariants}
-        animate={isScrolled ? "scrolled" : "initial"}
+      {/* Translucent frosted chrome layer — fades in once scrolled */}
+      <div
+        className={cn(
+          "pointer-events-none absolute inset-0 transition-opacity duration-300 ease-[var(--ease-out)] header-glass",
+          isScrolled ? "opacity-100" : "opacity-0",
+        )}
+        aria-hidden="true"
       />
-      <motion.div
-        className="relative flex justify-between items-center p-6 md:p-8"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.2, duration: 0.5 }}
-      >
+
+      <div className="relative flex items-center justify-between px-6 py-4 md:px-8 md:py-5">
         <motion.a
-          href="/"
-          className={`text-2xl font-bold transition-colors relative z-10 ${isScrolled ? "text-foreground" : "text-foreground"}`}
-          whileHover={{ scale: 1.05, x: 5 }}
-          whileTap={{ scale: 0.95 }}
-          transition={{ type: "spring", stiffness: 400, damping: 17 }}
+          href="#hero"
+          className="relative z-10 text-lg font-semibold tracking-tight text-foreground md:text-xl"
+          whileTap={{ scale: 0.97 }}
+          transition={{ duration: 0.14, ease: EASE_OUT }}
         >
           <TextReveal>THESUSHILSHARMA</TextReveal>
         </motion.a>
 
         <MenuToggle
           isActive={isActive}
-          toggleMenu={() => setIsActive(!isActive)}
+          toggleMenu={() => setIsActive((prev) => !prev)}
         />
-      </motion.div>
+      </div>
 
+      {/* Dimming scrim to focus attention on the open navigation panel */}
+      <AnimatePresence>
+        {isActive && (
+          <motion.div
+            key="menu-scrim"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: EASE_OUT }}
+            className="fixed inset-0 z-0 bg-foreground/20 backdrop-blur-[2px]"
+            onClick={() => setIsActive(false)}
+            aria-hidden="true"
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Navigation sheet anchored to the top-right toggle */}
       <motion.div
+        id="site-navigation-menu"
         initial={false}
         animate={isActive ? "open" : "closed"}
         variants={menuVariants}
-        className="absolute top-0 right-0 md:-top-6 md:-right-6 w-screen md:w-[480px] h-screen md:h-[calc(100vh_-_2.5rem)] bg-gray-900"
-        style={{
-          transformOrigin: "top right",
-        }}
+        aria-hidden={!isActive}
+        className="absolute top-0 right-0 z-10 h-dvh w-screen bg-foreground text-background shadow-2xl md:top-3 md:right-3 md:h-[calc(100dvh-1.5rem)] md:w-[440px] md:rounded-3xl"
+        style={{ transformOrigin: "top right" }}
       >
-        <AnimatePresence mode="wait">
+        <AnimatePresence>
           {isActive && (
             <motion.div
               key="menu-content"
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{
-                duration: 0.4,
-                delay: 0.2,
-                ease: [0.215, 0.61, 0.355, 1]
-              }}
-              className="flex flex-col justify-between h-full p-8"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2, ease: EASE_OUT }}
+              className="flex h-full flex-col justify-between p-8 md:p-10"
             >
-              <nav className="flex flex-col gap-2 px-10 pt-[100px]">
+              <nav
+                aria-label="Primary navigation"
+                className="flex flex-col gap-1.5 pt-20"
+              >
                 {navLinks.map((link, i) => {
                   const { title, href } = link;
                   return (
                     <motion.div
                       key={title}
                       custom={i}
-                      variants={perspective}
+                      variants={linkVariants}
                       initial="initial"
                       animate="enter"
                       exit="exit"
                     >
-                      <motion.a
+                      <a
                         href={href}
-                        className="text-4xl md:text-6xl font-bold text-white hover:text-gray-300 transition-colors block"
+                        className="block rounded-lg py-1 text-4xl font-semibold tracking-tight text-background transition-[opacity,transform] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-background [@media(hover:hover)_and_(pointer:fine)]:hover:translate-x-2 [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-75 md:text-5xl"
                         onClick={() => setIsActive(false)}
-                        whileHover={{ x: 10, scale: 1.02 }}
-                        transition={{ type: "spring", stiffness: 300, damping: 20 }}
                       >
                         {title}
-                      </motion.a>
+                      </a>
                     </motion.div>
                   );
                 })}
               </nav>
 
-              <motion.div
-                className="flex gap-6 px-10 pb-[50px]"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.8, duration: 0.5 }}
-              >
+              <div className="flex flex-wrap gap-6 pb-4">
                 {social.map((link, i) => {
                   const { platform, _id, url } = link;
                   return (
@@ -196,17 +245,15 @@ const Header = ({ social = socialLinks }: HeaderProps) => {
                       target="_blank"
                       rel="noopener noreferrer"
                       custom={i}
-                      variants={slideIn}
+                      variants={socialVariants}
                       initial="initial"
                       animate="enter"
                       exit="exit"
-                      className="text-white hover:text-gray-300 transition-colors flex items-center gap-2"
-                      whileHover={{ scale: 1.1, y: -2 }}
-                      transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                      className="flex items-center gap-1.5 text-sm font-medium text-background/80 transition-[color,transform] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-background [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:text-background"
                     >
                       {platform}
                       <svg
-                        className="w-4 h-4"
+                        className="size-3.5"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -222,7 +269,7 @@ const Header = ({ social = socialLinks }: HeaderProps) => {
                     </motion.a>
                   );
                 })}
-              </motion.div>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
@@ -239,84 +286,29 @@ interface MenuToggleProps {
 }
 
 function MenuToggle({ isActive, toggleMenu }: MenuToggleProps) {
-  const topColor = "bg-foreground text-background";
-  const bottomColor = "bg-white text-black";
-
   return (
     <motion.button
-      className="relative w-[100px] h-10 rounded-full overflow-hidden cursor-pointer z-10 border-none outline-none focus-visible:ring-2 focus-visible:ring-primary"
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.95 }}
-      transition={{ type: "spring", stiffness: 400, damping: 17 }}
+      type="button"
+      className="relative z-20 h-10 w-24 cursor-pointer overflow-hidden rounded-full border border-transparent text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      whileTap={{ scale: 0.96 }}
+      transition={{ duration: 0.14, ease: EASE_OUT }}
       onClick={toggleMenu}
-      aria-label={isActive ? "Close menu" : "Open menu"}
+      aria-label={isActive ? "Close navigation menu" : "Open navigation menu"}
       aria-expanded={isActive}
+      aria-controls="site-navigation-menu"
     >
-      <motion.div
-        className="absolute inset-0 w-full h-full"
+      <motion.span
+        className="absolute inset-0 block size-full"
         animate={{ y: isActive ? "-100%" : "0%" }}
-        transition={{ duration: 0.5, type: "tween", ease: [0.76, 0, 0.24, 1] }}
-        style={{ willChange: "transform" }}
+        transition={{ duration: 0.34, ease: EASE_OUT }}
       >
-        <motion.div
-          className={`absolute top-0 left-0 h-full w-full flex items-center justify-center font-medium transition-colors ${topColor}`}
-        >
-          <TextReveal>Menu</TextReveal>
-        </motion.div>
-
-        <motion.div
-          className={`absolute top-full left-0 h-full w-full flex items-center justify-center font-medium transition-colors ${bottomColor}`}
-        >
-          <TextReveal>Close</TextReveal>
-        </motion.div>
-      </motion.div>
+        <span className="flex size-full items-center justify-center bg-foreground text-background">
+          Menu
+        </span>
+        <span className="flex size-full items-center justify-center bg-background text-foreground">
+          Close
+        </span>
+      </motion.span>
     </motion.button>
   );
 }
-
-
-const perspective: Variants = {
-  initial: { y: 30, opacity: 0, scale: 0.95 },
-  enter: (i: number) => ({
-    y: 0,
-    opacity: 1,
-    scale: 1,
-    transition: {
-      duration: 0.6,
-      delay: 0.3 + i * 0.08,
-      ease: [0.215, 0.61, 0.355, 1],
-    },
-  }),
-  exit: {
-    opacity: 0,
-    y: -10,
-    scale: 0.95,
-    transition: {
-      duration: 0.3,
-      ease: [0.76, 0, 0.24, 1]
-    },
-  },
-};
-
-const slideIn: Variants = {
-  initial: { opacity: 0, y: 15, scale: 0.9 },
-  enter: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      duration: 0.5,
-      delay: 0.6 + i * 0.08,
-      ease: [0.215, 0.61, 0.355, 1],
-    },
-  }),
-  exit: {
-    opacity: 0,
-    y: 10,
-    scale: 0.9,
-    transition: {
-      duration: 0.3,
-      ease: [0.76, 0, 0.24, 1]
-    },
-  },
-};

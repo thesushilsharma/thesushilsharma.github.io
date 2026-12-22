@@ -34,9 +34,10 @@ export const HoverImage = ({
   const left = useTransform(mouseXSpring, [0.5, -0.5], ["60%", "70%"]);
 
   const handleMouseMove = (
-    e: React.MouseEvent<HTMLAnchorElement, MouseEvent>
+    e: React.MouseEvent<HTMLAnchorElement, MouseEvent>,
   ) => {
-    const rect = ref.current!.getBoundingClientRect();
+    const rect = ref.current?.getBoundingClientRect();
+    if (!rect) return;
 
     const width = rect.width;
     const height = rect.height;
@@ -82,10 +83,10 @@ export const HoverImage = ({
           translateY: "-50%",
         }}
         variants={{
-          initial: { scale: 0, rotate: "-12.5deg" },
-          whileHover: { scale: 1, rotate: "12.5deg" },
+          initial: { scale: 0.92, opacity: 0, rotate: "-8deg" },
+          whileHover: { scale: 1, opacity: 1, rotate: "6deg" },
         }}
-        transition={{ type: "spring" }}
+        transition={{ type: "spring", bounce: 0, duration: 0.35 }}
         src={imgSrc}
         width={256}
         height={192}

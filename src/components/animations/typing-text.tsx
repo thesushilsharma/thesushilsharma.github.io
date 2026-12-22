@@ -77,16 +77,21 @@ const TypingText = ({
     return () => observer.disconnect();
   }, [startOnVisible]);
   useEffect(() => {
-    if (showCursor && cursorRef.current) {
-      gsap.set(cursorRef.current, { opacity: 1 });
-      gsap.to(cursorRef.current, {
+    if (!showCursor || !cursorRef.current) return;
+    const tween = gsap.fromTo(
+      cursorRef.current,
+      { opacity: 1 },
+      {
         opacity: 0,
         duration: cursorBlinkDuration,
         repeat: -1,
         yoyo: true,
-        ease: 'power2.inOut'
-      });
-    }
+        ease: "power2.inOut",
+      },
+    );
+    return () => {
+      tween.kill();
+    };
   }, [showCursor, cursorBlinkDuration]);
   useEffect(() => {
     if (!isVisible) return;

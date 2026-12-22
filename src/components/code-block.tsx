@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { Check, Copy, Pause, Play } from "lucide-react";
+import { motion } from "motion/react";
+import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
 import TypingText from "./animations/typing-text";
-
-// ------------------ TAB DATA ------------------
 
 const TABS = [
   {
@@ -81,84 +81,158 @@ print(df.head())`,
   },
 ];
 
-// ------------------ TYPEWRITER ------------------
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 export default function CodeBlock() {
   const [activeTab, setActiveTab] = useState(0);
   const [key, setKey] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  // autoplay tab switching
+  // Autoplay tab switching with user-controlled pause (WCAG 2.2.2)
   useEffect(() => {
+    if (isPaused) return;
     const interval = setInterval(() => {
       setActiveTab((prev) => (prev + 1) % TABS.length);
       setKey((k) => k + 1);
     }, 15000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [isPaused]);
 
-  const code = TABS[activeTab].code;
+  const handleSelectTab = (index: number) => {
+    setActiveTab(index);
+    setKey((k) => k + 1);
+    setCopied(false);
+  };
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(TABS[activeTab].code);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
+
+  const active = TABS[activeTab];
 
   return (
-    <div className="relative w-full max-w-3xl mx-auto mt-10 select-none">
-      <motion.div
-        initial={{ opacity: 0, y: 40, scale: 0.95 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="overflow-hidden rounded-xl bg-[#0B0B0D] border border-white/10 shadow-[0_0_80px_-20px_rgba(255,255,255,0.1)]"
-      >
-        {/* TERMINAL HEADER */}
-        <div className="flex justify-between items-center px-4 py-2 border-b border-white/10 bg-white/5">
-          <div className="flex items-center gap-2">
-            <span className="h-3 w-3 rounded-full bg-[#FF5F56]" />
-            <span className="h-3 w-3 rounded-full bg-[#FFBD2E]" />
-            <span className="h-3 w-3 rounded-full bg-[#27C93F]" />
+    <div className="relative mx-auto mt-6 w-full max-w-3xl select-none">
+      <div className="overflow-hidden rounded-2xl border border-foreground/10 bg-[#0B0B0D] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.35)]">
+        {/* Terminal Header */}
+        <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-white/[0.04] px-4 py-2.5">
+          <div className="flex items-center gap-2" aria-hidden="true">
+            <span className="size-2.5 rounded-full bg-[#FF5F56]" />
+            <span className="size-2.5 rounded-full bg-[#FFBD2E]" />
+            <span className="size-2.5 rounded-full bg-[#27C93F]" />
           </div>
 
-          {/* TABS */}
-          <div className="flex items-center gap-4">
-            {TABS.map((tab, i) => (
-              <motion.button
-                key={tab.id}
-                onClick={() => {
-                  setActiveTab(i);
-                  setKey((k) => k + 1);
-                }}
-                className={`text-xs font-mono px-2 py-1 rounded-md transition ${activeTab === i
-                    ? "bg-white/10 text-white"
-                    : "text-zinc-500 hover:text-zinc-300"
-                  }`}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                {tab.label}
-              </motion.button>
-            ))}
+          {/* File Tabs */}
+          <div
+            role="tablist"
+            aria-label="Code samples"
+            className="flex items-center gap-1"
+          >
+            {TABS.map((tab, i) => {
+              const isSelected = activeTab === i;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  aria-controls={`code-panel-${tab.id}`}
+                  onClick={() => handleSelectTab(i)}
+                  className={cn(
+                    "relative rounded-md px-2.5 py-1 font-mono text-xs transition-colors duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70 active:scale-[0.97]",
+                    isSelected
+                      ? "text-white"
+                      : "text-zinc-400 hover:text-zinc-200",
+                  )}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId="code-tab-indicator"
+                      transition={{ type: "spring", bounce: 0, duration: 0.3 }}
+                      className="absolute inset-0 rounded-md bg-white/12"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="w-6" />
+          {/* Playback & Copy Controls */}
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setIsPaused((prev) => !prev)}
+              aria-label={
+                isPaused ? "Resume tab rotation" : "Pause tab rotation"
+              }
+              className="flex size-7 items-center justify-center rounded-md text-zinc-400 transition-[color,background-color,transform] duration-150 ease-[var(--ease-out)] hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white/70 active:scale-[0.94]"
+            >
+              {isPaused ? (
+                <Play className="size-3.5" aria-hidden="true" />
+              ) : (
+                <Pause className="size-3.5" aria-hidden="true" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={handleCopy}
+              aria-label={copied ? "Code copied" : "Copy code snippet"}
+              className="flex size-7 items-center justify-center rounded-md text-zinc-400 transition-[color,background-color,transform] duration-150 ease-[var(--ease-out)] hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white/70 active:scale-[0.94]"
+            >
+              {copied ? (
+                <motion.span
+                  key="check"
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.16, ease: EASE_OUT }}
+                >
+                  <Check
+                    className="size-3.5 text-emerald-400"
+                    aria-hidden="true"
+                  />
+                </motion.span>
+              ) : (
+                <Copy className="size-3.5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </div>
 
-        {/* CODE WINDOW */}
-        <div className="relative p-4 overflow-hidden min-h-[260px]">
-          <pre className="text-[11.5px] leading-relaxed font-mono text-zinc-100 whitespace-pre-wrap overflow-hidden">
+        {/* Code Window */}
+        <div
+          id={`code-panel-${active.id}`}
+          role="tabpanel"
+          className="relative min-h-[290px] overflow-hidden p-5"
+        >
+          <pre className="overflow-hidden font-mono text-[11.5px] leading-relaxed whitespace-pre-wrap text-zinc-100 select-text">
             <TypingText
               key={key}
-              text={code}
+              text={active.code}
               as="span"
-              typingSpeed={25}
+              typingSpeed={22}
               loop={false}
               showCursor={true}
-              cursorClassName="h-4"
-              variableSpeed={{ min: 8, max: 25 }}
+              cursorClassName="h-4 bg-zinc-200"
+              variableSpeed={{ min: 8, max: 22 }}
               className="inline-block"
             />
           </pre>
 
-          {/* glossy overlay */}
-          <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-white/2 to-transparent" />
+          <div
+            className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/[0.03] to-transparent"
+            aria-hidden="true"
+          />
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }
