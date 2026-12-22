@@ -58,12 +58,9 @@ jobs:
           cache: ${{ steps.detect-package-manager.outputs.manager }}
       - name: Setup Pages
         uses: actions/configure-pages@v5
-        with:
-          # Automatically inject basePath in your Next.js configuration file and disable
-          # server side image optimization (https://nextjs.org/docs/api-reference/next/image#unoptimized).
-          #
-          # You may remove this line if you want to manage the configuration yourself.
-          static_site_generator: next
+        # NOTE: Do not inject Next.js config automatically. This repo already manages
+        # next.config.ts (output: "export", images.unoptimized, turbopack Tailwind loader).
+        # Auto-injection can overwrite/mangle next.config.ts and break CSS compilation.
       - name: Restore cache
         uses: actions/cache@v4
         with:
