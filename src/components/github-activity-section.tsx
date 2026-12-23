@@ -1,5 +1,5 @@
-import { SiGithub } from "@icons-pack/react-simple-icons";
 import { ArrowRight } from "lucide-react";
+import { SiGithub } from "react-icons/si";
 import { AnimatedSection } from "./animations/animated-section";
 import { Button } from "./ui/button";
 

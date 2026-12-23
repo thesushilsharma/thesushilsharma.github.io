@@ -14,9 +14,6 @@ importers:
       '@gsap/react':
         specifier: ^2.1.2
         version: 2.1.2(gsap@3.13.0)(react@19.3.1)
-      '@icons-pack/react-simple-icons':
-        specifier: ^13.5.0
-        version: 13.8.0(react@19.3.1)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -209,11 +206,6 @@ packages:
     peerDependencies:
       gsap: ^3.12.5
       react: '>=17'
-
-  '@icons-pack/react-simple-icons@13.8.0':
-    resolution: {integrity: sha512-iZrhL1fSklfCCVn68IYHaAoKfcby3RakUTn2tRPyHBkhr2tkYqeQbjJWf+NizIYBzKBn2IarDJXmTdXd6CuEfw==}
-    peerDependencies:
-      react: ^16.13 || ^17 || ^18 || ^19
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -1022,10 +1014,6 @@ snapshots:
   '@gsap/react@2.1.2(gsap@3.13.0)(react@19.3.1)':
     dependencies:
       gsap: 3.13.0
-      react: 19.3.1
-
-  '@icons-pack/react-simple-icons@13.8.0(react@19.3.1)':
-    dependencies:
       react: 19.3.1
 
   '@img/colour@1.1.0':

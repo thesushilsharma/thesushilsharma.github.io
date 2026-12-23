@@ -12,7 +12,6 @@
   "dependencies": {
     "@base-ui/react": "^1.10.0",
     "@gsap/react": "^2.1.2",
-    "@icons-pack/react-simple-icons": "^13.5.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "gsap": "^3.13.0",

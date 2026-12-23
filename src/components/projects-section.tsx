@@ -1,7 +1,7 @@
-import { SiGithub } from "@icons-pack/react-simple-icons";
 import { ExternalLink } from "lucide-react";
 import type { Variants } from "motion/react";
 import * as motion from "motion/react-client";
+import { SiGithub } from "react-icons/si";
 import { projects } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { Badge } from "./ui/badge";

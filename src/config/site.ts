@@ -1,9 +1,11 @@
+import { MdOutlineToken } from "react-icons/md";
 import {
   SiCloudflare,
   SiCplusplus,
   SiDocker,
   SiEthers,
   SiGithub,
+  SiLinkedin,
   SiMongodb,
   SiNextdotjs,
   SiNodedotjs,
@@ -12,9 +14,7 @@ import {
   SiTypescript,
   SiVercel,
   SiX,
-} from "@icons-pack/react-simple-icons";
-import { MdOutlineToken } from "react-icons/md";
-import { SiLinkedin } from "react-icons/si";
+} from "react-icons/si";
 import { TbApi } from "react-icons/tb";
 import * as THREE from "three";
 
