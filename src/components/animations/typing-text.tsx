@@ -1,6 +1,14 @@
-'use client';
-import { ElementType, useEffect, useRef, useState, createElement, useMemo, useCallback } from 'react';
-import { gsap } from 'gsap';
+"use client";
+import { useReducedMotion } from "motion/react";
+import {
+  createElement,
+  type ElementType,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 interface TypingTextProps {
   className?: string;
@@ -25,17 +33,17 @@ interface TypingTextProps {
 
 const TypingText = ({
   text,
-  as: Component = 'div',
+  as: Component = "div",
   typingSpeed = 50,
   initialDelay = 0,
   pauseDuration = 2000,
   deletingSpeed = 30,
   loop = true,
-  className = '',
+  className = "",
   showCursor = true,
   hideCursorWhileTyping = false,
-  cursorCharacter = '_',
-  cursorClassName = '',
+  cursorCharacter = "_",
+  cursorClassName = "",
   cursorBlinkDuration = 0.5,
   textColors = [],
   variableSpeed,
@@ -44,63 +52,51 @@ const TypingText = ({
   reverseMode = false,
   ...props
 }: TypingTextProps & React.HTMLAttributes<HTMLElement>) => {
-  const [displayedText, setDisplayedText] = useState('');
+  const shouldReduceMotion = useReducedMotion();
+  const [displayedText, setDisplayedText] = useState("");
   const [currentCharIndex, setCurrentCharIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
   const [currentTextIndex, setCurrentTextIndex] = useState(0);
   const [isVisible, setIsVisible] = useState(!startOnVisible);
-  const cursorRef = useRef<HTMLSpanElement>(null);
   const containerRef = useRef<HTMLElement>(null);
-  const textArray = useMemo(() => (Array.isArray(text) ? text : [text]), [text]);
+  const textArray = useMemo(
+    () => (Array.isArray(text) ? text : [text]),
+    [text],
+  );
   const getRandomSpeed = useCallback(() => {
     if (!variableSpeed) return typingSpeed;
     const { min, max } = variableSpeed;
     return Math.random() * (max - min) + min;
   }, [variableSpeed, typingSpeed]);
   const getCurrentTextColor = () => {
-    if (textColors.length === 0) return 'currentColor';
+    if (textColors.length === 0) return "currentColor";
     return textColors[currentTextIndex % textColors.length];
   };
   useEffect(() => {
     if (!startOnVisible || !containerRef.current) return;
     const observer = new IntersectionObserver(
-      entries => {
-        entries.forEach(entry => {
+      (entries) => {
+        entries.forEach((entry) => {
           if (entry.isIntersecting) {
             setIsVisible(true);
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     );
     observer.observe(containerRef.current);
     return () => observer.disconnect();
   }, [startOnVisible]);
   useEffect(() => {
-    if (!showCursor || !cursorRef.current) return;
-    const tween = gsap.fromTo(
-      cursorRef.current,
-      { opacity: 1 },
-      {
-        opacity: 0,
-        duration: cursorBlinkDuration,
-        repeat: -1,
-        yoyo: true,
-        ease: "power2.inOut",
-      },
-    );
-    return () => {
-      tween.kill();
-    };
-  }, [showCursor, cursorBlinkDuration]);
-  useEffect(() => {
-    if (!isVisible) return;
+    if (!isVisible || shouldReduceMotion) return;
     let timeout: NodeJS.Timeout;
     const currentText = textArray[currentTextIndex];
-    const processedText = reverseMode ? currentText.split('').reverse().join('') : currentText;
+    const processedText = reverseMode
+      ? currentText.split("").reverse().join("")
+      : currentText;
     const executeTypingAnimation = () => {
       if (isDeleting) {
-        if (displayedText === '') {
+        if (displayedText === "") {
           setIsDeleting(false);
           if (currentTextIndex === textArray.length - 1 && !loop) {
             return;
@@ -108,22 +104,24 @@ const TypingText = ({
           if (onSentenceComplete) {
             onSentenceComplete(textArray[currentTextIndex], currentTextIndex);
           }
-          setCurrentTextIndex(prev => (prev + 1) % textArray.length);
+          setCurrentTextIndex((prev) => (prev + 1) % textArray.length);
           setCurrentCharIndex(0);
           timeout = setTimeout(() => {}, pauseDuration);
         } else {
           timeout = setTimeout(() => {
-            setDisplayedText(prev => prev.slice(0, -1));
+            setDisplayedText((prev) => prev.slice(0, -1));
           }, deletingSpeed);
         }
       } else {
         if (currentCharIndex < processedText.length) {
           timeout = setTimeout(
             () => {
-              setDisplayedText(prev => prev + processedText[currentCharIndex]);
-              setCurrentCharIndex(prev => prev + 1);
+              setDisplayedText(
+                (prev) => prev + processedText[currentCharIndex],
+              );
+              setCurrentCharIndex((prev) => prev + 1);
             },
-            variableSpeed ? getRandomSpeed() : typingSpeed
+            variableSpeed ? getRandomSpeed() : typingSpeed,
           );
         } else if (textArray.length > 1) {
           timeout = setTimeout(() => {
@@ -132,7 +130,7 @@ const TypingText = ({
         }
       }
     };
-    if (currentCharIndex === 0 && !isDeleting && displayedText === '') {
+    if (currentCharIndex === 0 && !isDeleting && displayedText === "") {
       timeout = setTimeout(executeTypingAnimation, initialDelay);
     } else {
       executeTypingAnimation();
@@ -150,35 +148,41 @@ const TypingText = ({
     loop,
     initialDelay,
     isVisible,
+    shouldReduceMotion,
     reverseMode,
     variableSpeed,
     onSentenceComplete,
-    getRandomSpeed
+    getRandomSpeed,
   ]);
   const shouldHideCursor =
-    hideCursorWhileTyping && (currentCharIndex < textArray[currentTextIndex].length || isDeleting);
+    hideCursorWhileTyping &&
+    (currentCharIndex < textArray[currentTextIndex].length || isDeleting);
   return createElement(
     Component,
     {
       ref: containerRef,
       className: `inline-block whitespace-pre-wrap tracking-tight ${className}`,
-      ...props
+      ...props,
     },
     <span className="inline" style={{ color: getCurrentTextColor() }}>
-      {displayedText}
+      {shouldReduceMotion ? textArray[currentTextIndex] : displayedText}
     </span>,
-    showCursor && (
+    showCursor && !shouldReduceMotion && (
       <span
-        ref={cursorRef}
-        className={`inline-block opacity-100 ${shouldHideCursor ? 'hidden' : ''} ${
-          cursorCharacter === '_' 
-            ? `h-5 w-[1px] translate-y-1 bg-foreground ${cursorClassName}` 
+        style={
+          {
+            "--cursor-blink-duration": `${cursorBlinkDuration}s`,
+          } as React.CSSProperties
+        }
+        className={`inline-block opacity-100 animate-cursor-blink ${shouldHideCursor ? "hidden" : ""} ${
+          cursorCharacter === "_"
+            ? `h-5 w-[1px] translate-y-1 bg-foreground ${cursorClassName}`
             : `ml-1 ${cursorClassName}`
         }`}
       >
-        {cursorCharacter === '_' ? '' : cursorCharacter}
+        {cursorCharacter === "_" ? "" : cursorCharacter}
       </span>
-    )
+    ),
   );
 };
 

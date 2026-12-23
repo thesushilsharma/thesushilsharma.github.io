@@ -16,7 +16,16 @@ import { workData } from "@/config/site";
 import { cn } from "@/lib/utils";
 
 function useParallax(value: MotionValue<number>, distance: number) {
-  return useTransform(value, [0, 1], [-distance, distance]);
+  return useTransform(
+    value,
+    [0, 1],
+    distance === 0
+      ? ["translate3d(0, 0, 0)", "translate3d(0, 0, 0)"]
+      : [
+          `translate3d(0, -${distance}px, 0)`,
+          `translate3d(0, ${distance}px, 0)`,
+        ],
+  );
 }
 
 function JobItem({ job, index }: { job: (typeof workData)[0]; index: number }) {
@@ -27,7 +36,7 @@ function JobItem({ job, index }: { job: (typeof workData)[0]; index: number }) {
     offset: ["start end", "end start"],
   });
 
-  const y = useParallax(scrollYProgress, shouldReduceMotion ? 0 : 28);
+  const transform = useParallax(scrollYProgress, shouldReduceMotion ? 0 : 16);
   const opacity = useTransform(
     scrollYProgress,
     [0, 0.22, 0.82, 1],
@@ -77,8 +86,7 @@ function JobItem({ job, index }: { job: (typeof workData)[0]; index: number }) {
           isEven ? "justify-start" : "justify-end",
         )}
       >
-        <motion.div
-          style={{ opacity }}
+        <div
           className={cn(
             "flex items-center gap-2 font-mono text-xs tabular-nums text-muted-foreground",
             isEven && "flex-row-reverse text-right",
@@ -88,12 +96,12 @@ function JobItem({ job, index }: { job: (typeof workData)[0]; index: number }) {
             {job.duration}
           </span>
           <span className="h-px w-8 bg-border" aria-hidden="true" />
-        </motion.div>
+        </div>
       </div>
 
       {/* Content Card */}
       <div className="w-full pl-16 md:w-1/2 md:px-8">
-        <motion.div style={{ y, opacity }}>
+        <motion.div style={{ transform }}>
           <Card className="relative overflow-hidden border-border/60 bg-card/85 backdrop-blur-sm transition-[border-color,box-shadow] duration-200 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:border-primary/30 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-lg [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-primary/5">
             <CardHeader className="gap-2 pb-2">
               <div className="flex flex-wrap items-center justify-between gap-2">

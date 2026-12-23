@@ -96,7 +96,6 @@ type CategoryStyle = (typeof categoryStyles)[keyof typeof categoryStyles];
 export default function RadialOrbital({ items }: RadialOrbitalTechStackProps) {
   const shouldReduceMotion = useReducedMotion();
   const [activeNodeId, setActiveNodeId] = useState<number | null>(null);
-  const [rotationAngle, setRotationAngle] = useState<number>(0);
   const [autoRotate, setAutoRotate] = useState<boolean>(true);
   const [isHovering, setIsHovering] = useState<boolean>(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -139,60 +138,25 @@ export default function RadialOrbital({ items }: RadialOrbitalTechStackProps) {
     return () => document.removeEventListener("keydown", handleEscape);
   }, [activeNodeId, closeExpandedItems]);
 
-  // Smooth rAF rotation (pauses on hover, selection, or reduced-motion preference)
-  useEffect(() => {
-    if (
-      !autoRotate ||
-      isHovering ||
-      activeNodeId !== null ||
-      shouldReduceMotion
-    ) {
-      return;
-    }
-
-    let frameId = 0;
-    let lastTime = performance.now();
-
-    const tick = (now: number) => {
-      const delta = now - lastTime;
-      lastTime = now;
-      setRotationAngle((prev) => (prev + delta * 0.008) % 360);
-      frameId = requestAnimationFrame(tick);
-    };
-
-    frameId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frameId);
-  }, [autoRotate, isHovering, activeNodeId, shouldReduceMotion]);
-
   const selectNode = (id: number) => {
-    if (activeNodeId === id) {
-      setActiveNodeId(null);
-      return;
-    }
-    setActiveNodeId(id);
-    const totalNodes = orbitalItems.length;
-    const targetAngle = (id / totalNodes) * 360;
-    setRotationAngle(270 - targetAngle);
+    setActiveNodeId((prev) => (prev === id ? null : id));
   };
 
+  const isOrbitPaused =
+    !autoRotate ||
+    isHovering ||
+    activeNodeId !== null ||
+    Boolean(shouldReduceMotion);
+
   const calculateNodePosition = (index: number, total: number) => {
-    const angle = ((index / total) * 360 + rotationAngle) % 360;
+    const radian = (((index / total) * 360 - 90) * Math.PI) / 180;
     const radius = 240;
-    const radian = (angle * Math.PI) / 180;
 
     // Round to fixed precision so SSR and client inline styles match byte-for-byte
     const x = Number((radius * Math.cos(radian)).toFixed(2));
     const y = Number((radius * Math.sin(radian)).toFixed(2));
 
-    const zIndex = Math.round(10 + 10 * Math.sin(radian));
-    const opacity = Number(
-      Math.max(
-        0.5,
-        Math.min(1, 0.55 + 0.45 * ((1 + Math.sin(radian)) / 2)),
-      ).toFixed(3),
-    );
-
-    return { x, y, zIndex, opacity };
+    return { x, y };
   };
 
   const getCategoryStyle = (category: string): CategoryStyle =>
@@ -261,72 +225,94 @@ export default function RadialOrbital({ items }: RadialOrbitalTechStackProps) {
           aria-hidden="true"
         />
 
-        {/* Orbital nodes (siblings of detail card — never nested buttons!) */}
-        {orbitalItems.map((item, index) => {
-          const position = calculateNodePosition(index, orbitalItems.length);
-          const isExpanded = activeNodeId === item.id;
-          const isRelated = activeItem?.relatedIds.includes(item.id) ?? false;
-          const Icon = item.icon;
-          const categoryStyle = getCategoryStyle(item.category);
+        {/* Orbital nodes rotate as one compositor layer; inner content counter-rotates so labels stay upright */}
+        <div
+          className={cn(
+            "orbit-ring absolute inset-0 z-20 flex items-center justify-center",
+            isOrbitPaused && "orbit-paused",
+          )}
+        >
+          {orbitalItems.map((item, index) => {
+            const position = calculateNodePosition(index, orbitalItems.length);
+            const isExpanded = activeNodeId === item.id;
+            const isRelated = activeItem?.relatedIds.includes(item.id) ?? false;
+            const Icon = item.icon;
+            const categoryStyle = getCategoryStyle(item.category);
 
-          return (
-            <button
-              key={item.id}
-              type="button"
-              className="group absolute flex flex-col items-center rounded-full bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring active:scale-[0.95] cursor-pointer"
-              style={{
-                transform: `translate(${position.x}px, ${position.y}px)`,
-                zIndex: isExpanded ? 30 : position.zIndex,
-                opacity: isExpanded ? 1 : isRelated ? 1 : position.opacity,
-              }}
-              onClick={() => selectNode(item.id)}
-              aria-expanded={isExpanded}
-              aria-label={`View details for ${item.name}`}
-            >
-              <span
-                className={cn(
-                  "flex size-11 items-center justify-center rounded-full border shadow-sm backdrop-blur-sm transition-[transform,background-color,border-color,box-shadow] duration-200 ease-[var(--ease-out)]",
-                  isExpanded
-                    ? "scale-125 border-primary bg-primary text-primary-foreground shadow-lg"
-                    : isRelated
-                      ? cn(
-                          "scale-110 shadow-md",
-                          categoryStyle.highlightBg,
-                          categoryStyle.highlightBorder,
-                          categoryStyle.textColor,
-                        )
-                      : cn(
-                          categoryStyle.bg,
-                          categoryStyle.border,
-                          categoryStyle.textColor,
-                          "[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-110",
-                        ),
-                )}
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className="group absolute flex flex-col items-center rounded-full bg-transparent p-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring active:scale-[0.95]"
+                style={{
+                  transform: `translate(${position.x}px, ${position.y}px)`,
+                  zIndex: isExpanded ? 30 : 10,
+                }}
+                onClick={() => selectNode(item.id)}
+                aria-expanded={isExpanded}
+                aria-label={`View details for ${item.name}`}
               >
-                <Icon className="size-5" aria-hidden="true" />
-              </span>
-              <span
-                className={cn(
-                  "mt-1.5 rounded-full bg-background/85 px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap backdrop-blur-sm transition-colors duration-150 ease-[var(--ease-out)]",
-                  isExpanded
-                    ? "font-semibold text-foreground"
-                    : "text-muted-foreground group-hover:text-foreground",
-                )}
-              >
-                {item.name}
-              </span>
-            </button>
-          );
-        })}
+                <span
+                  className={cn(
+                    "orbit-node-inner flex flex-col items-center",
+                    isOrbitPaused && "orbit-paused",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "flex size-11 items-center justify-center rounded-full border shadow-sm backdrop-blur-sm transition-[transform,background-color,border-color,box-shadow] duration-200 ease-[var(--ease-out)]",
+                      isExpanded
+                        ? "scale-125 border-primary bg-primary text-primary-foreground shadow-lg"
+                        : isRelated
+                          ? cn(
+                              "scale-110 shadow-md",
+                              categoryStyle.highlightBg,
+                              categoryStyle.highlightBorder,
+                              categoryStyle.textColor,
+                            )
+                          : cn(
+                              categoryStyle.bg,
+                              categoryStyle.border,
+                              categoryStyle.textColor,
+                              "[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-110",
+                            ),
+                    )}
+                  >
+                    <Icon className="size-5" aria-hidden="true" />
+                  </span>
+                  <span
+                    className={cn(
+                      "mt-1.5 rounded-full bg-background/85 px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap backdrop-blur-sm transition-colors duration-150 ease-[var(--ease-out)]",
+                      isExpanded
+                        ? "font-semibold text-foreground"
+                        : "text-muted-foreground group-hover:text-foreground",
+                    )}
+                  >
+                    {item.name}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
         {/* Active detail card rendered as sibling overlay (valid HTML & accessible) */}
         <AnimatePresence mode="wait">
           {activeItem && (
             <motion.div
               key={activeItem.id}
-              initial={{ opacity: 0, scale: 0.94, y: 8 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 4 }}
+              initial={{
+                opacity: 0,
+                transform: "translate3d(0, 8px, 0) scale(0.94)",
+              }}
+              animate={{
+                opacity: 1,
+                transform: "translate3d(0, 0, 0) scale(1)",
+              }}
+              exit={{
+                opacity: 0,
+                transform: "translate3d(0, 4px, 0) scale(0.96)",
+              }}
               transition={{ duration: 0.22, ease: EASE_OUT }}
               className="absolute z-40 w-72 max-w-[90vw]"
               role="dialog"
@@ -376,8 +362,8 @@ export default function RadialOrbital({ items }: RadialOrbitalTechStackProps) {
                           "h-full rounded-full bg-gradient-to-r",
                           getCategoryStyle(activeItem.category).accent,
                         )}
-                        initial={{ scaleX: 0 }}
-                        animate={{ scaleX: activeItem.level / 100 }}
+                        initial={{ scaleX: 0.9, opacity: 0 }}
+                        animate={{ scaleX: activeItem.level / 100, opacity: 1 }}
                         style={{ transformOrigin: "left center" }}
                         transition={{ duration: 0.4, ease: EASE_OUT }}
                       />

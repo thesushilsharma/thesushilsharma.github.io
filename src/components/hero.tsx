@@ -9,7 +9,7 @@ import {
   type Variants,
 } from "motion/react";
 import Link from "next/link";
-import { useRef } from "react";
+import { type CSSProperties, useRef } from "react";
 import { socialLinks } from "@/config/site";
 import { GeometricPaths } from "./animations/geometric-paths";
 import CodeBlock from "./code-block";
@@ -89,34 +89,28 @@ export function HeroSection() {
         aria-hidden="true"
       />
 
-      {/* Ambient drifting particles (disabled under reduced motion) */}
+      {/* Ambient drifting particles (compositor-only, disabled under reduced motion) */}
       <div
         className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
         aria-hidden="true"
       >
         {PARTICLES.map((particle) => (
-          <motion.div
+          <div
             key={particle.id}
-            className="absolute rounded-full bg-primary/5"
-            style={{
-              width: particle.width,
-              height: particle.height,
-              left: particle.left,
-              top: particle.top,
-            }}
-            animate={
-              shouldReduceMotion
-                ? undefined
-                : {
-                    x: [0, particle.driftX, 0],
-                    y: [0, particle.driftY, 0],
-                  }
+            className="animate-particle-drift absolute rounded-full bg-primary/5"
+            style={
+              {
+                width: particle.width,
+                height: particle.height,
+                left: particle.left,
+                top: particle.top,
+                "--drift-x": `${particle.driftX}px`,
+                "--drift-y": `${particle.driftY}px`,
+                animationDuration: shouldReduceMotion
+                  ? undefined
+                  : `${particle.duration}s`,
+              } as CSSProperties
             }
-            transition={{
-              duration: particle.duration,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
           />
         ))}
       </div>

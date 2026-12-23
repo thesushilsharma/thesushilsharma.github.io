@@ -1,7 +1,12 @@
 "use client";
 
-import { AnimatePresence, motion, type Variants } from "motion/react";
-import { useEffect, useState } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  type Variants,
+} from "motion/react";
+import { type Ref, useEffect, useRef, useState } from "react";
 import { navLinks, socialLinks } from "@/config/site";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
@@ -17,7 +22,10 @@ const Header = ({ social = socialLinks }: HeaderProps) => {
   const [isActive, setIsActive] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const isMobile = useIsMobile();
+  const shouldReduceMotion = useReducedMotion();
   const [scrollY, setScrollY] = useState(0);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -30,7 +38,7 @@ const Header = ({ social = socialLinks }: HeaderProps) => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Close menu with Escape key and lock background scroll on mobile
+  // Focus the first link on open, restore to the toggle on close, and support Escape
   useEffect(() => {
     if (!isActive) return;
 
@@ -41,100 +49,93 @@ const Header = ({ social = socialLinks }: HeaderProps) => {
     };
 
     document.addEventListener("keydown", handleKeyDown);
-    const prevOverflow = document.body.style.overflow;
-    if (isMobile) {
-      document.body.style.overflow = "hidden";
-    }
+    const frame = requestAnimationFrame(() => {
+      menuRef.current
+        ?.querySelector<HTMLAnchorElement>("[data-nav-link]")
+        ?.focus();
+    });
 
     return () => {
+      cancelAnimationFrame(frame);
       document.removeEventListener("keydown", handleKeyDown);
+      toggleRef.current?.focus();
+    };
+  }, [isActive]);
+
+  // Lock background scroll on mobile while the panel is open
+  useEffect(() => {
+    if (!isActive || !isMobile) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
       document.body.style.overflow = prevOverflow;
     };
   }, [isActive, isMobile]);
 
+  const closedTransform = shouldReduceMotion
+    ? "translate3d(0, 0, 0) scale(1)"
+    : isMobile
+      ? "translate3d(0, -100%, 0) scale(0.97)"
+      : "translate3d(100%, 0, 0) scale(0.97)";
+
   const menuVariants: Variants = {
     open: {
-      scale: 1,
+      transform: "translate3d(0, 0, 0) scale(1)",
       opacity: 1,
-      clipPath: `inset(0% 0% 0% 0% round ${isMobile ? "0px" : "24px"})`,
       pointerEvents: "auto",
-      transition: {
-        scale: {
-          type: "spring",
-          bounce: 0,
-          duration: 0.42,
-        },
-        clipPath: {
-          duration: 0.42,
-          ease: EASE_OUT,
-        },
-        opacity: {
-          duration: 0.2,
-          ease: EASE_OUT,
-        },
-      },
+      transition: { duration: 0.2, ease: EASE_OUT },
     },
     closed: {
-      scale: 0.96,
+      transform: closedTransform,
       opacity: 0,
-      clipPath: `inset(0% 0% 100% 100% round ${isMobile ? "0px" : "24px"})`,
       pointerEvents: "none",
-      transition: {
-        scale: {
-          duration: 0.24,
-          ease: EASE_OUT,
-        },
-        clipPath: {
-          duration: 0.28,
-          ease: EASE_OUT,
-        },
-        opacity: {
-          duration: 0.18,
-          ease: EASE_OUT,
-        },
-      },
+      transition: { duration: 0.2, ease: EASE_OUT },
     },
   };
 
   const linkVariants: Variants = {
-    initial: { y: 16, opacity: 0 },
+    initial: {
+      transform: shouldReduceMotion
+        ? "translate3d(0, 0, 0)"
+        : "translate3d(0, 16px, 0)",
+      opacity: 0,
+    },
     enter: (i: number) => ({
-      y: 0,
+      transform: "translate3d(0, 0, 0)",
       opacity: 1,
       transition: {
-        duration: 0.34,
-        delay: 0.08 + i * 0.035,
+        duration: 0.2,
+        delay: shouldReduceMotion ? 0 : 0.06 + i * 0.04,
         ease: EASE_OUT,
       },
     }),
     exit: {
       opacity: 0,
-      y: -6,
-      transition: {
-        duration: 0.16,
-        ease: EASE_OUT,
-      },
+      transition: { duration: 0.14, ease: EASE_OUT },
     },
   };
 
   const socialVariants: Variants = {
-    initial: { opacity: 0, y: 10 },
+    initial: {
+      opacity: 0,
+      transform: shouldReduceMotion
+        ? "translate3d(0, 0, 0)"
+        : "translate3d(0, 10px, 0)",
+    },
     enter: (i: number) => ({
       opacity: 1,
-      y: 0,
+      transform: "translate3d(0, 0, 0)",
       transition: {
-        duration: 0.28,
-        delay: 0.22 + i * 0.04,
+        duration: 0.2,
+        delay: shouldReduceMotion ? 0 : 0.08 + i * 0.04,
         ease: EASE_OUT,
       },
     }),
     exit: {
       opacity: 0,
-      y: 6,
-      transition: {
-        duration: 0.14,
-        ease: EASE_OUT,
-      },
+      transition: { duration: 0.14, ease: EASE_OUT },
     },
   };
 
@@ -167,6 +168,7 @@ const Header = ({ social = socialLinks }: HeaderProps) => {
         </motion.a>
 
         <MenuToggle
+          ref={toggleRef}
           isActive={isActive}
           toggleMenu={() => setIsActive((prev) => !prev)}
         />
@@ -196,84 +198,73 @@ const Header = ({ social = socialLinks }: HeaderProps) => {
         variants={menuVariants}
         aria-hidden={!isActive}
         inert={!isActive}
-        className="absolute top-0 right-0 z-10 h-dvh w-screen overflow-y-auto overscroll-contain bg-foreground text-background shadow-2xl md:top-3 md:right-3 md:h-[calc(100dvh-1.5rem)] md:w-[440px] md:rounded-3xl"
+        ref={menuRef}
+        className="absolute top-0 right-0 z-10 h-svh w-screen overflow-y-auto overscroll-contain bg-foreground text-background shadow-2xl md:top-3 md:right-3 md:h-[calc(100svh-1.5rem)] md:w-[440px] md:rounded-3xl"
         style={{ transformOrigin: "top right" }}
       >
-        <AnimatePresence>
-          {isActive && (
-            <motion.div
-              key="menu-content"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2, ease: EASE_OUT }}
-              className="menu-safe flex min-h-full flex-col justify-between gap-8"
-            >
-              <nav
-                aria-label="Primary navigation"
-                className="flex flex-col gap-1.5"
-              >
-                {navLinks.map((link, i) => {
-                  const { title, href } = link;
-                  return (
-                    <motion.div
-                      key={title}
-                      custom={i}
-                      variants={linkVariants}
-                      initial="initial"
-                      animate="enter"
-                      exit="exit"
-                    >
-                      <a
-                        href={href}
-                        className="block rounded-lg py-1 text-4xl font-semibold tracking-tight text-background transition-[opacity,transform] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-background [@media(hover:hover)_and_(pointer:fine)]:hover:translate-x-2 [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-75 md:text-5xl"
-                        onClick={() => setIsActive(false)}
-                      >
-                        {title}
-                      </a>
-                    </motion.div>
-                  );
-                })}
-              </nav>
+        <div className="menu-safe flex min-h-full flex-col justify-between gap-8">
+          <nav
+            aria-label="Primary navigation"
+            className="flex flex-col gap-1.5"
+          >
+            {navLinks.map((link, i) => {
+              const { title, href } = link;
+              return (
+                <motion.div
+                  key={title}
+                  custom={i}
+                  variants={linkVariants}
+                  initial="initial"
+                  animate={isActive ? "enter" : "initial"}
+                >
+                  <a
+                    data-nav-link
+                    href={href}
+                    className="block rounded-lg py-1 text-4xl font-semibold tracking-tight text-background transition-[opacity,transform] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-background [@media(hover:hover)_and_(pointer:fine)]:hover:translate-x-2 [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-75 md:text-5xl"
+                    onClick={() => setIsActive(false)}
+                  >
+                    {title}
+                  </a>
+                </motion.div>
+              );
+            })}
+          </nav>
 
-              <div className="flex flex-wrap gap-6">
-                {social.map((link, i) => {
-                  const { platform, _id, url } = link;
-                  return (
-                    <motion.a
-                      key={_id}
-                      href={url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      custom={i}
-                      variants={socialVariants}
-                      initial="initial"
-                      animate="enter"
-                      exit="exit"
-                      className="flex items-center gap-1.5 text-sm font-medium text-background/80 transition-[color,transform] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-background [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:text-background"
-                    >
-                      {platform}
-                      <svg
-                        className="size-3.5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                        />
-                      </svg>
-                    </motion.a>
-                  );
-                })}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+          <div className="flex flex-wrap gap-6">
+            {social.map((link, i) => {
+              const { platform, _id, url } = link;
+              return (
+                <motion.a
+                  key={_id}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  custom={i}
+                  variants={socialVariants}
+                  initial="initial"
+                  animate={isActive ? "enter" : "initial"}
+                  className="flex items-center gap-1.5 text-sm font-medium text-background/80 transition-[color,transform] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-background [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:text-background"
+                >
+                  {platform}
+                  <svg
+                    className="size-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                    />
+                  </svg>
+                </motion.a>
+              );
+            })}
+          </div>
+        </div>
       </motion.div>
     </motion.header>
   );
@@ -284,11 +275,14 @@ export default Header;
 interface MenuToggleProps {
   isActive: boolean;
   toggleMenu: () => void;
+  ref?: Ref<HTMLButtonElement>;
 }
 
-function MenuToggle({ isActive, toggleMenu }: MenuToggleProps) {
+function MenuToggle({ isActive, toggleMenu, ref }: MenuToggleProps) {
+  const shouldReduceMotion = useReducedMotion();
   return (
     <motion.button
+      ref={ref}
       type="button"
       className="relative z-20 h-10 w-24 shrink-0 cursor-pointer overflow-hidden rounded-full border border-transparent text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background [@media(pointer:coarse)]:min-h-11"
       whileTap={{ scale: 0.96 }}
@@ -300,8 +294,14 @@ function MenuToggle({ isActive, toggleMenu }: MenuToggleProps) {
     >
       <motion.span
         className="absolute inset-0 block size-full"
-        animate={{ y: isActive ? "-100%" : "0%" }}
-        transition={{ duration: 0.34, ease: EASE_OUT }}
+        animate={{
+          transform: shouldReduceMotion
+            ? "translate3d(0, 0, 0)"
+            : isActive
+              ? "translate3d(0, -100%, 0)"
+              : "translate3d(0, 0, 0)",
+        }}
+        transition={{ duration: 0.2, ease: EASE_OUT }}
       >
         <span className="flex size-full items-center justify-center bg-foreground text-background">
           Menu

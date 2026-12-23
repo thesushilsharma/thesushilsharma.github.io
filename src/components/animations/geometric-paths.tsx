@@ -1,6 +1,4 @@
-"use client";
-
-import { motion, useReducedMotion } from "motion/react";
+import type { CSSProperties } from "react";
 
 const GRID_SIZE = 40;
 
@@ -23,42 +21,41 @@ const GRID_PATHS = (() => {
   return result;
 })();
 
-export function GeometricPaths() {
-  const shouldReduceMotion = useReducedMotion();
+// Cap ambient motion to a small, evenly distributed subset of paths
+const PULSING_PATHS = new Set(
+  GRID_PATHS.filter((_, i) => i % 5 === 0)
+    .slice(0, 12)
+    .map((path) => path.id),
+);
 
+export function GeometricPaths() {
   return (
     <svg
       className="pointer-events-none absolute inset-0 size-full opacity-15"
       viewBox="0 0 800 480"
       aria-hidden="true"
     >
-      {GRID_PATHS.map((path) => (
-        <motion.path
-          key={path.id}
-          d={path.d}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1"
-          initial={{
-            pathLength: shouldReduceMotion ? 1 : 0,
-            opacity: shouldReduceMotion ? 0.25 : 0,
-          }}
-          animate={
-            shouldReduceMotion
-              ? undefined
-              : {
-                  pathLength: [0, 1, 0],
-                  opacity: [0, 0.55, 0],
-                }
-          }
-          transition={{
-            duration: 9,
-            delay: path.delay,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        />
-      ))}
+      {GRID_PATHS.map((path) => {
+        const pulsing = PULSING_PATHS.has(path.id);
+        return (
+          <path
+            key={path.id}
+            d={path.d}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1"
+            opacity={pulsing ? undefined : 0.25}
+            className={pulsing ? "animate-ambient-pulse" : undefined}
+            style={
+              pulsing
+                ? ({
+                    animationDelay: `${-path.delay}s`,
+                  } as CSSProperties)
+                : undefined
+            }
+          />
+        );
+      })}
     </svg>
   );
 }

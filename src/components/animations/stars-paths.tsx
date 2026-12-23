@@ -1,6 +1,4 @@
-"use client";
-
-import { motion, useReducedMotion } from "motion/react";
+import type { CSSProperties } from "react";
 
 const pseudoRandom = (seed: number) => {
   const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
@@ -33,63 +31,51 @@ const CONNECTIONS = (() => {
   return result;
 })();
 
-export function StarsPaths() {
-  const shouldReduceMotion = useReducedMotion();
+// Cap ambient motion to a small, evenly distributed subset of connections
+const PULSING_CONNECTIONS = new Set(
+  CONNECTIONS.filter((_, i) => i % 3 === 0)
+    .slice(0, 16)
+    .map((conn) => conn.id),
+);
 
+export function StarsPaths() {
   return (
     <svg
       className="pointer-events-none absolute inset-0 size-full opacity-15"
       viewBox="0 0 800 600"
       aria-hidden="true"
     >
-      {CONNECTIONS.map((conn) => (
-        <motion.path
-          key={conn.id}
-          d={conn.d}
-          stroke="currentColor"
-          className="text-primary/35"
-          strokeWidth="1"
-          fill="none"
-          initial={{
-            pathLength: shouldReduceMotion ? 1 : 0,
-            opacity: shouldReduceMotion ? 0.35 : 0,
-          }}
-          animate={
-            shouldReduceMotion
-              ? undefined
-              : {
-                  pathLength: [0, 1, 0],
-                  opacity: [0, 0.7, 0],
-                }
-          }
-          transition={{
-            duration: 7,
-            delay: conn.delay,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        />
-      ))}
+      {CONNECTIONS.map((conn) => {
+        const pulsing = PULSING_CONNECTIONS.has(conn.id);
+        return (
+          <path
+            key={conn.id}
+            d={conn.d}
+            stroke="currentColor"
+            className={
+              pulsing
+                ? "animate-ambient-pulse text-primary/35"
+                : "text-primary/35"
+            }
+            strokeWidth="1"
+            fill="none"
+            opacity={pulsing ? undefined : 0.35}
+            style={
+              pulsing
+                ? ({ animationDelay: `${-conn.delay}s` } as CSSProperties)
+                : undefined
+            }
+          />
+        );
+      })}
       {NODES.map((node) => (
-        <motion.circle
+        <circle
           key={node.id}
           cx={node.x}
           cy={node.y}
           r="2"
           fill="currentColor"
-          initial={{ opacity: 0.35 }}
-          animate={
-            shouldReduceMotion
-              ? undefined
-              : {
-                  opacity: [0.25, 0.75, 0.25],
-                }
-          }
-          transition={{
-            duration: 4.5,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
+          opacity="0.35"
         />
       ))}
     </svg>
