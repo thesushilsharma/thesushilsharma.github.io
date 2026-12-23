@@ -87,7 +87,8 @@ function ProjectCard({ project, index }: ProjectCardProps) {
                 <Badge
                   key={tag}
                   variant="secondary"
-                  className="text-xs font-medium"
+                  className="max-w-full truncate text-xs font-medium"
+                  title={tag}
                 >
                   {tag}
                 </Badge>

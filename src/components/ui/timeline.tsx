@@ -104,7 +104,7 @@ const TimelineHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex items-center justify-between gap-4 mb-2", className)}
+    className={cn("mb-2 flex items-center justify-between gap-4", className)}
     {...props}
   />
 ));
@@ -116,7 +116,10 @@ const TimelineTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <h3
     ref={ref}
-    className={cn("font-semibold leading-none tracking-tight", className)}
+    className={cn(
+      "min-w-0 break-words font-semibold leading-snug tracking-tight",
+      className,
+    )}
     {...props}
   />
 ));
@@ -141,7 +144,7 @@ const TimelineTime = React.forwardRef<
   <time
     ref={ref}
     className={cn(
-      "text-sm text-muted-foreground font-mono tabular-nums",
+      "shrink-0 font-mono text-sm tabular-nums text-muted-foreground",
       className,
     )}
     {...props}

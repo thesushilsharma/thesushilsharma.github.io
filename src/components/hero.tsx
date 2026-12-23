@@ -79,7 +79,7 @@ export function HeroSection() {
     <section
       id="hero"
       ref={sectionRef}
-      className="relative min-h-dvh w-full overflow-hidden pt-20"
+      className="relative min-h-svh w-full overflow-hidden pt-20"
     >
       <GeometricPaths />
 
@@ -126,7 +126,7 @@ export function HeroSection() {
         initial="hidden"
         animate="visible"
         style={{ y, opacity }}
-        className="container mx-auto grid min-h-[calc(100dvh-5rem)] grid-cols-1 items-center gap-12 px-4 md:grid-cols-2 md:px-6"
+        className="container mx-auto grid min-h-[calc(100svh-5rem)] grid-cols-1 items-center gap-12 px-4 md:grid-cols-2 md:px-6"
       >
         <div className="flex flex-col items-center text-center md:items-start md:text-left">
           <motion.div variants={itemVariants} className="mb-5">

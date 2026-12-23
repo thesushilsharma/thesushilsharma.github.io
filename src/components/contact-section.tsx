@@ -69,7 +69,7 @@ export function ContactSection() {
                 aria-hidden="true"
               />
               <div className="flex flex-col gap-1">
-                <p className="text-base font-medium text-foreground">
+                <p className="break-words text-base font-medium text-foreground">
                   Thanks for reaching out, {name}!
                 </p>
                 <p className="max-w-sm text-sm text-muted-foreground">
@@ -78,7 +78,12 @@ export function ContactSection() {
                 </p>
               </div>
               <div className="flex flex-wrap justify-center gap-2">
-                <Button variant="secondary" size="sm" onClick={handleCopyDraft}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="min-w-[9.5rem]"
+                  onClick={handleCopyDraft}
+                >
                   <Copy data-icon="inline-start" aria-hidden="true" />
                   {copied ? "Copied draft" : "Copy message"}
                 </Button>

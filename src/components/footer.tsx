@@ -1,18 +1,14 @@
 "use client";
 
 import { motion } from "motion/react";
-import { useEffect, useState } from "react";
 import { socialLinks } from "@/config/site";
 import { Button } from "./ui/button";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 export function Footer() {
-  const [year, setYear] = useState<number | null>(null);
-
-  useEffect(() => {
-    setYear(new Date().getFullYear());
-  }, []);
+  // Computed during static prerender, so the text never changes after hydration.
+  const year = new Date().getFullYear();
 
   return (
     <motion.footer
@@ -24,9 +20,7 @@ export function Footer() {
     >
       <div className="container mx-auto flex flex-col items-center justify-between gap-4 px-4 py-8 md:flex-row md:px-6">
         <p className="text-sm tabular-nums text-muted-foreground">
-          {year
-            ? `© ${year} thesushilsharma. All rights reserved.`
-            : "© thesushilsharma. All rights reserved."}
+          © {year} thesushilsharma. All rights reserved.
         </p>
         <div className="flex items-center gap-1.5">
           {socialLinks.map((social) => (

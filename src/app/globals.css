@@ -122,6 +122,8 @@
 @layer base {
   html {
     font-optical-sizing: auto;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
     @media (prefers-reduced-motion: no-preference) {
       scroll-behavior: smooth;
     }
@@ -132,7 +134,25 @@
   body {
     @apply bg-background text-foreground;
     text-rendering: optimizeLegibility;
-    -webkit-tap-highlight-color: transparent;
+  }
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+  button,
+  [role="button"],
+  .tab,
+  .chip {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  @media (pointer: coarse) {
+    [data-slot="button"] {
+      min-width: 44px;
+      min-height: 44px;
+    }
   }
   h1,
   h2,
@@ -143,6 +163,28 @@
   p {
     text-wrap: pretty;
   }
+}
+
+/* Fixed chrome respects display cutouts when viewport-fit=cover is set. */
+.site-header-bar {
+  padding-top: max(1rem, env(safe-area-inset-top, 0px));
+  padding-right: max(1.5rem, env(safe-area-inset-right, 0px));
+  padding-left: max(1.5rem, env(safe-area-inset-left, 0px));
+}
+
+@media (min-width: 768px) {
+  .site-header-bar {
+    padding-top: max(1.25rem, env(safe-area-inset-top, 0px));
+    padding-right: max(2rem, env(safe-area-inset-right, 0px));
+    padding-left: max(2rem, env(safe-area-inset-left, 0px));
+  }
+}
+
+.menu-safe {
+  padding-top: calc(5rem + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+  padding-right: max(2rem, env(safe-area-inset-right, 0px));
+  padding-left: max(2rem, env(safe-area-inset-left, 0px));
 }
 
 .header-glass {

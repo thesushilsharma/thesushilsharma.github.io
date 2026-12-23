@@ -99,7 +99,7 @@ function JobItem({ job, index }: { job: (typeof workData)[0]; index: number }) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Badge
                   variant="outline"
-                  className="w-fit border-primary/20 text-primary"
+                  className="max-w-full w-fit whitespace-normal text-left border-primary/20 text-primary"
                 >
                   {job.company}
                 </Badge>

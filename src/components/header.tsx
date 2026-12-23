@@ -156,10 +156,10 @@ const Header = ({ social = socialLinks }: HeaderProps) => {
         aria-hidden="true"
       />
 
-      <div className="relative flex items-center justify-between px-6 py-4 md:px-8 md:py-5">
+      <div className="site-header-bar relative flex items-center justify-between gap-3 pb-4 md:pb-5">
         <motion.a
           href="#hero"
-          className="relative z-10 text-lg font-semibold tracking-tight text-foreground md:text-xl"
+          className="relative z-10 min-w-0 truncate text-base font-semibold tracking-tight text-foreground sm:text-lg md:text-xl"
           whileTap={{ scale: 0.97 }}
           transition={{ duration: 0.14, ease: EASE_OUT }}
         >
@@ -195,7 +195,8 @@ const Header = ({ social = socialLinks }: HeaderProps) => {
         animate={isActive ? "open" : "closed"}
         variants={menuVariants}
         aria-hidden={!isActive}
-        className="absolute top-0 right-0 z-10 h-dvh w-screen bg-foreground text-background shadow-2xl md:top-3 md:right-3 md:h-[calc(100dvh-1.5rem)] md:w-[440px] md:rounded-3xl"
+        inert={!isActive}
+        className="absolute top-0 right-0 z-10 h-dvh w-screen overflow-y-auto overscroll-contain bg-foreground text-background shadow-2xl md:top-3 md:right-3 md:h-[calc(100dvh-1.5rem)] md:w-[440px] md:rounded-3xl"
         style={{ transformOrigin: "top right" }}
       >
         <AnimatePresence>
@@ -206,11 +207,11 @@ const Header = ({ social = socialLinks }: HeaderProps) => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2, ease: EASE_OUT }}
-              className="flex h-full flex-col justify-between p-8 md:p-10"
+              className="menu-safe flex min-h-full flex-col justify-between gap-8"
             >
               <nav
                 aria-label="Primary navigation"
-                className="flex flex-col gap-1.5 pt-20"
+                className="flex flex-col gap-1.5"
               >
                 {navLinks.map((link, i) => {
                   const { title, href } = link;
@@ -235,7 +236,7 @@ const Header = ({ social = socialLinks }: HeaderProps) => {
                 })}
               </nav>
 
-              <div className="flex flex-wrap gap-6 pb-4">
+              <div className="flex flex-wrap gap-6">
                 {social.map((link, i) => {
                   const { platform, _id, url } = link;
                   return (
@@ -289,7 +290,7 @@ function MenuToggle({ isActive, toggleMenu }: MenuToggleProps) {
   return (
     <motion.button
       type="button"
-      className="relative z-20 h-10 w-24 cursor-pointer overflow-hidden rounded-full border border-transparent text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className="relative z-20 h-10 w-24 shrink-0 cursor-pointer overflow-hidden rounded-full border border-transparent text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background [@media(pointer:coarse)]:min-h-11"
       whileTap={{ scale: 0.96 }}
       transition={{ duration: 0.14, ease: EASE_OUT }}
       onClick={toggleMenu}
